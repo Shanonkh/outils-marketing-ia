@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review miner</title>
+<meta name="description" content="Analyse des avis clients Google et Trustpilot : e-réputation, thèmes, plan d'action, messages marketing et réponses aux avis négatifs. Jusqu'à 3 000 avis.">
+<meta name="claude:search" content="Outil d'analyse d'avis clients en plusieurs pages : on choisit une marque, on ajoute des avis depuis Google, Trustpilot, un site, des commentaires de réseaux sociaux ou un CSV, et Claude extrait les avis du texte collé. Le rapport donne le solde d'avis, la note moyenne, les thèmes avec citations, un plan d'action, des idées de messages et des réponses aux avis. Design bordeaux et rose. Aussi appelé analyseur d'avis, review mining, veille e-réputation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f6,#1c0a0f);--ink:light-dark(#2a0910,#f7e3e3);--wine:#560216;--rose:#f2caca;--panel:light-dark(#ffffff,#2a1016);--line:light-dark(#ecd3d3,#4a2028);--soft:light-dark(#7a4a52,#d6aeb3);--hot:#d6336c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0}
+h2{font-size:clamp(28px,4vw,40px)}
+.band{padding-block:clamp(32px,5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1080px;margin:0 auto}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;border:0;font:600 16px Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none}
+.go{background:var(--wine);color:#fff}.go[disabled]{opacity:.5;cursor:not-allowed}
+.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.light{background:var(--rose);color:var(--wine)}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.hint{font-size:13px;color:var(--soft);margin:6px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,2.6vw,30px)}
+[data-view]{display:none}[data-view].on{display:block}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--wine);padding:10px max(5vw,16px)}
+nav .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav .logo{font:600 22px Fraunces,Georgia,serif;color:#fff;text-decoration:none}
+nav .links{display:flex;gap:4px;flex-wrap:wrap}
+nav .links a{color:var(--rose);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:999px}
+nav .links a.on{background:rgba(242,202,202,.18);color:#fff}
+nav .links a.off{opacity:.45;pointer-events:none}
+</style>
+<nav><div class="wrap"><a class="logo" href="#accueil">Review miner</a><div class="links"><a href="#accueil" data-link="accueil">Accueil</a><a href="#analyser" data-link="analyser">Analyser</a><a href="#rapport" data-link="rapport" class="off" id="navRapport">Rapport</a><a href="#pourquoi" data-link="pourquoi">Pourquoi cet outil</a><a href="#faq" data-link="faq">FAQ</a></div></div></nav>
+
+<!-- ACCUEIL -->
+<style>
+.hero{background:var(--wine);color:var(--rose)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(34px,5vw,54px);color:#fff}
+.hero .lead{max-width:58ch;margin:16px 0 0;font-size:17px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chips span{border:1px solid rgba(242,202,202,.45);border-radius:999px;padding:6px 14px;font-size:14px}
+.quick{background:var(--panel);color:var(--ink);border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.25)}
+.quick h2{font-size:24px;margin-bottom:4px}
+.quick .hint{margin:0 0 14px}
+.quick .f{margin-bottom:12px}
+.quick label{font-size:14px}
+.quick .go{width:100%;margin-top:4px}
+.quick .alt{display:block;text-align:center;margin-top:12px;font-size:14px;color:var(--soft)}
+.sec h2{max-width:none}
+.sec .sub{color:var(--soft);margin:10px 0 0;font-size:17px}
+.gets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+@media(max-width:900px){.gets{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.gets{grid-template-columns:minmax(0,1fr)}}
+.gets div{background:var(--rose);color:var(--wine);border-radius:18px;padding:20px}
+.gets h3{font-size:20px;margin-bottom:6px}
+.gets p{margin:0;font-size:15px}
+.demo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:26px}
+@media(max-width:860px){.demo{grid-template-columns:minmax(0,1fr)}}
+.demo ul{margin:0;padding:0;list-style:none}
+.demo>ul>li{border-top:1px solid var(--line);padding:14px 0}
+.demo>ul>li b{display:block;font-size:17px}
+.demo>ul>li span{color:var(--soft)}
+.mock{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px}
+.mock .top{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.mock .top div{flex:1 1 110px;background:var(--rose);color:var(--wine);border-radius:14px;padding:10px 12px}
+.mock .top div:first-child{background:var(--wine);color:var(--rose)}
+.mock .top b{display:block;font:600 28px/1 Fraunces,Georgia,serif}
+.mock .top div:first-child b{color:#fff}
+.mock .top span{font-size:13px}
+.mock h3{font-size:18px;margin:16px 0 8px}
+.mock ol{margin:6px 0 0;padding-left:20px;font-size:14px;color:var(--soft)}
+.mock .msgx{border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px}
+.mock .msgx b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+.mock small{display:block;margin-top:14px;color:var(--soft);font-size:12px}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+@media(max-width:760px){.how{grid-template-columns:minmax(0,1fr)}}
+.how div{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.how b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--wine);color:#fff;font:600 20px Fraunces,Georgia,serif;margin-bottom:14px}
+.how h3{font-size:22px;margin-bottom:6px}
+.how p{margin:0;color:var(--soft)}
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+@media(max-width:760px){.who{grid-template-columns:minmax(0,1fr)}}
+.who div{border-radius:20px;padding:22px;background:var(--wine);color:var(--rose)}
+.who h3{color:#fff;font-size:22px;margin-bottom:8px}
+.who p{margin:0}
+.end{background:var(--rose);color:var(--wine);text-align:center}
+.end h2{margin:0 auto 18px}
+</style>
+<div data-view="accueil">
+<header class="band hero"><div class="wrap">
+<div>
+<h1>Analyse tous les avis clients de ton entreprise en une minute</h1>
+<p class="lead">Google, Trustpilot, site e-commerce ou réseaux sociaux : Review miner rassemble les avis de ton entreprise et mesure ton e-réputation. Il repère ce qui fait revenir tes clients et ce qui les fait fuir. Tu repars avec un plan d'action détaillé, des messages marketing prêts à publier et des réponses aux avis négatifs.</p>
+<div class="chips"><span>Jusqu'à 3 000 avis</span><span>Google, Trustpilot, site, réseaux sociaux</span><span>Chiffres calculés sans IA</span><span>Chaque thème cité</span></div>
+</div>
+<form class="quick" id="qf">
+<h2>Analyse une fiche</h2>
+<p class="hint">Colle le lien d'une fiche Google Maps ou d'une page Trustpilot.</p>
+<div class="f"><label for="qBrand">Entreprise</label><input type="text" id="qBrand" placeholder="Ex. : Brasserie du Port"></div>
+<div class="f"><label for="qPlat">Plateforme</label><select id="qPlat"><option value="gmaps">Google Maps</option><option value="tp">Trustpilot</option><option value="other">Site, réseaux sociaux ou fichier</option></select></div>
+<div class="f"><label for="qUrl">Lien</label><input type="text" id="qUrl" placeholder="https://www.google.com/maps/place/..."></div>
+<button type="submit" class="go">Récupérer les avis</button>
+<a class="alt" href="#analyser" id="qDemo">Ou essaie avec les avis Trustpilot de Back Market</a>
+</form>
+</div></header>
+
+<style>
+.video{background:var(--bg)}
+.video .frame{margin-top:22px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:var(--wine);box-shadow:0 24px 60px rgba(86,2,22,.18)}
+.video video{display:block;width:100%;height:auto}
+</style>
+<section class="band sec video"><div class="wrap">
+<h2>Voir Review miner en action</h2>
+<p class="sub">De l'import des avis Trustpilot de Back Market au rapport complet : thèmes, plan d'action, messages marketing et réponses aux avis.</p>
+<div class="frame"><video src="demo.mp4" poster="poster.jpg" controls muted playsinline preload="metadata" aria-label="Démonstration de Review miner sur les avis Trustpilot de Back Market"></video></div>
+</div></section>
+
+<section class="band sec"><div class="wrap">
+<h2>Un rapport d'e-réputation complet en quatre parties</h2>
+<p class="sub">Pas une simple note moyenne. Un rapport qui dit quoi garder, quoi corriger et quoi dire à tes clients.</p>
+<div class="gets">
+<div><h3>Analyse des thèmes</h3><p>Ce qui plaît et ce qui coince, classé par nombre d'avis et par gravité. Chaque thème est appuyé par une citation réelle.</p></div>
+<div><h3>Plan d'action</h3><p>Trois chantiers détaillés étape par étape, avec le service concerné, le délai et l'indicateur à suivre.</p></div>
+<div><h3>Messages marketing</h3><p>Des accroches et des textes prêts à publier en pub, sur le site ou par e-mail. Ils partent des mots de tes clients.</p></div>
+<div><h3>Réponses aux avis</h3><p>Une réponse par type d'avis, du plus fâché au plus content. Le ton reste professionnel et protège tes équipes.</p></div>
+</div>
+</div></section>
+
+<section class="band sec" style="padding-top:0"><div class="wrap">
+<h2>À quoi ressemble un rapport</h2>
+<div class="demo">
+<ul>
+<li><b>Le solde d'avis</b><span>La part de clients satisfaits moins la part de mécontents. Plus parlant qu'une moyenne sur 5.</span></li>
+<li><b>Des étapes concrètes</b><span>Chaque action se découpe en démarches à suivre dans l'ordre.</span></li>
+<li><b>Des textes prêts à l'emploi</b><span>Une accroche, un texte et un appel à l'action pour chaque message.</span></li>
+<li><b>Une copie en un clic</b><span>Le rapport complet se colle dans un mail, un document ou une présentation.</span></li>
+</ul>
+<div class="mock" aria-label="Extrait d'un rapport">
+<div class="top"><div><b>+40</b><span>solde d'avis</span></div><div><b>3,7/5</b><span>note moyenne</span></div><div><b>64 %</b><span>de satisfaits</span></div></div>
+<h3>Plan d'action · Étape 1</h3>
+<b>Fiabiliser les délais de livraison</b>
+<ol><li>Comparer les délais annoncés aux délais réels sur les 3 derniers mois</li><li>Afficher un délai réaliste sur les fiches produits</li><li>Envoyer un suivi de colis automatique à chaque commande</li></ol>
+<h3>Message marketing</h3>
+<div class="msgx"><b>« Je suis bluffée. »</b>Un teint plus uniforme en trois semaines, d'après nos clientes. Découvre le sérum qu'elles recommandent.</div>
+<small>Exemple de mise en page, chiffres fictifs.</small>
+</div>
+</div>
+</div></section>
+
+<section class="band sec" style="padding-top:0"><div class="wrap">
+<h2>Comment ça marche</h2>
+<div class="how">
+<div><b>1</b><h3>Choisis l'entreprise</h3><p>Son nom et son secteur. Les réponses aux avis prennent le ton adapté.</p></div>
+<div><b>2</b><h3>Ajoute les avis</h3><p>Import automatique depuis Google Maps ou Trustpilot. Tu peux aussi importer un Google Sheet ou coller le texte d'une page.</p></div>
+<div><b>3</b><h3>Lis ton rapport</h3><p>Les chiffres sont calculés par la page et l'analyse par Claude. Tout est appuyé par des citations.</p></div>
+</div>
+</div></section>
+
+<section class="band sec" style="padding-top:0"><div class="wrap">
+<h2>Pour qui</h2>
+<div class="who">
+<div><h3>Hôtels et restaurants</h3><p>Suivre les avis Google de plusieurs établissements et savoir quoi dire aux directeurs.</p></div>
+<div><h3>Marques e-commerce</h3><p>Comprendre ce qui fait acheter ou renvoyer un produit avant de lancer une campagne.</p></div>
+<div><h3>Agences et freelances</h3><p>Livrer un audit d'e-réputation clair à un client en quelques minutes.</p></div>
+</div>
+</div></section>
+
+<style>
+.ticker{background:var(--rose);color:var(--wine);padding-block:clamp(36px,5vw,64px);overflow:hidden;text-align:center}
+.ticker h2{margin:0 auto 8px;width:min(1080px,calc(100% - 32px))}
+.ticker .btn{margin-top:28px}
+.ticker p{width:min(1080px,calc(100% - 32px));margin:0 auto 24px;font-size:17px}
+.track{display:flex;gap:14px;width:max-content;animation:roll 60s linear infinite}
+.ticker:hover .track{animation-play-state:paused}
+.track div{width:300px;flex:none;background:var(--panel);color:var(--ink);border-radius:16px;padding:14px 16px;font-size:15px;text-align:start}
+.track small{display:block;color:var(--soft);font-size:13px;margin-bottom:6px}
+@keyframes roll{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.ticker .track{flex-wrap:wrap;width:auto;padding-inline:max(5vw,16px)}}
+</style>
+<section class="ticker" aria-label="Avis clients">
+<h2>Restaurant, hôtel ou boutique en ligne : chaque avis compte</h2>
+<p>Un compliment, une plainte, une suggestion. Review miner les lit tous et te dit quoi en faire.</p>
+<div class="track" id="track"></div>
+<a class="btn go" href="#analyser">Lancer une analyse</a>
+</section>
+
+
+</div>
+
+<!-- ANALYSER -->
+<style>
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.steps span{padding:6px 14px;border-radius:999px;border:1px solid var(--line);color:var(--soft);font-size:14px}
+.steps span.on{background:var(--wine);border-color:var(--wine);color:#fff}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:620px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:600;margin:0 0 6px}
+input[type=text],textarea,select{width:100%;font:16px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+textarea{min-height:200px;resize:vertical;font-size:14px}
+.stack{display:grid;gap:18px}
+.srcs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.srcs button{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500}
+.srcs button[aria-pressed=true]{background:var(--wine);color:#fff;border-color:var(--wine)}
+.how2{background:var(--bg);border-radius:14px;padding:14px 16px;margin-bottom:14px;font-size:14px}
+.how2 ol{margin:6px 0 0;padding-left:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.file{position:relative;display:inline-flex}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.basket{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.basket span{display:inline-flex;align-items:center;gap:6px;background:var(--rose);color:var(--wine);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px}
+.basket button{min-height:28px;width:28px;padding:0;background:transparent;color:var(--wine);font-size:18px}
+.list{max-height:260px;overflow:auto;border-top:1px solid var(--line);margin-top:8px}
+.list div{border-bottom:1px solid var(--line);padding:8px 0;font-size:14px;display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px}
+.list em{font-style:normal;color:var(--soft)}
+.msg{min-height:20px;font-size:14px;color:var(--soft);margin:8px 0 0}
+.launch{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+</style>
+<div data-view="analyser" class="band"><div class="wrap">
+<h2>Analyser les avis d'une entreprise</h2>
+<p class="hint" style="font-size:15px;margin:8px 0 22px">Trois étapes. Tes avis restent dans ton navigateur jusqu'au lancement de l'analyse.</p>
+<div class="stack">
+
+<div class="card">
+<div class="steps"><span class="on">1. L'entreprise</span></div>
+<div class="grid2">
+<div><label for="brand">Nom de l'entreprise</label><input type="text" id="brand" placeholder="Ex. : Back Market"></div>
+<div><label for="sector">Secteur</label><select id="sector"><option>E-commerce</option><option>Beauté et soin</option><option>Mode</option><option>Hôtellerie</option><option>Restauration</option><option>Immobilier</option><option>Conciergerie</option><option>Services</option><option>Autre</option></select></div>
+</div>
+</div>
+
+<div class="card">
+<div class="steps"><span class="on">2. Les avis</span></div>
+<div class="srcs" id="srcs" role="group" aria-label="Plateforme">
+<button type="button" data-src="Automatique" aria-pressed="true">Import automatique</button>
+<button type="button" data-src="Google Sheet" aria-pressed="false">Google Sheet</button>
+<button type="button" data-src="Google" aria-pressed="false">Google</button>
+<button type="button" data-src="Trustpilot" aria-pressed="false">Trustpilot</button>
+<button type="button" data-src="Site internet" aria-pressed="false">Site internet</button>
+<button type="button" data-src="Réseaux sociaux" aria-pressed="false">Réseaux sociaux</button>
+<button type="button" data-src="CSV" aria-pressed="false">Fichier CSV</button>
+</div>
+<div class="how2" id="how2"></div>
+<div id="autoBox" class="grid2" hidden>
+<div><label for="aPlat">Plateforme</label><select id="aPlat"><option value="gmaps">Google Maps</option><option value="tp">Trustpilot</option></select></div>
+<div><label for="aMax">Nombre d'avis</label><select id="aMax"><option>200</option><option selected>500</option><option>1000</option><option>3000</option></select></div>
+<div style="grid-column:1/-1"><label for="aUrl" id="aUrlLabel">Lien de la fiche Google Maps</label><input type="text" id="aUrl" placeholder="https://www.google.com/maps/place/..."><p class="hint">Le lien complet de la barre d'adresse, pas le lien court du bouton « Partager ».</p></div>
+</div>
+<div id="sheetBox" hidden><label for="sUrl">Lien du Google Sheet</label><input type="text" id="sUrl" placeholder="https://docs.google.com/spreadsheets/d/..."><p class="hint">La première feuille est lue. Une ligne par avis, avec une colonne de texte (avis, texte, commentaire, review) et si possible une note et une source.</p></div>
+<div id="rawBox">
+<label for="raw" id="rawLabel">Colle ici le texte copié</label>
+<textarea id="raw" spellcheck="false" placeholder="Colle tout, même les menus et les boutons : Claude garde seulement les avis."></textarea>
+</div>
+<div class="row" style="margin-top:12px">
+<button type="button" class="go" id="add">Extraire les avis</button>
+<span class="file" id="fileWrap" hidden><input type="file" id="csv" accept=".csv,.txt" aria-label="Choisir un CSV"><button type="button" class="ghost" tabindex="-1">Choisir un fichier</button></span>
+</div>
+<p class="msg" id="addMsg" aria-live="polite"></p>
+<div id="collected"></div>
+</div>
+
+<div class="card">
+<div class="steps"><span class="on">3. L'analyse</span></div>
+<div class="launch">
+<p style="margin:0" id="ready">Ajoute des avis pour lancer l'analyse.</p>
+<button type="button" class="go" id="run" disabled>Lancer l'analyse</button>
+</div>
+<p class="msg" id="runMsg" aria-live="polite"></p>
+</div>
+
+</div>
+</div></div>
+
+<!-- RAPPORT -->
+<style>
+.rhead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.rhead p{margin:6px 0 0;color:var(--soft)}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{background:var(--rose);color:var(--wine);border-radius:18px;padding:16px 18px}
+.stat b{display:block;font:600 clamp(30px,3.6vw,42px)/1.05 Fraunces,Georgia,serif}
+.stat span{font-size:14px}
+.stat.main{background:var(--wine);color:var(--rose)}.stat.main b{color:#fff}
+.dist{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:22px 0 8px}
+@media(max-width:700px){.dist{grid-template-columns:minmax(0,1fr)}}
+.dist h3{font-size:18px;margin-bottom:8px}
+.bar{display:grid;grid-template-columns:96px minmax(0,1fr) 32px;gap:10px;align-items:center;font-size:14px;margin:6px 0}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--wine)}
+.bar.neg i{background:var(--hot)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:28px 0 20px}
+.tabs button{background:transparent;color:var(--soft);border-radius:12px 12px 0 0;padding:0 16px}
+.tabs button[aria-selected=true]{background:var(--wine);color:#fff}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:700px){.cols{grid-template-columns:minmax(0,1fr)}}
+.col h3{font-size:22px;margin-bottom:8px}
+.theme{border-top:1px solid var(--line);padding:12px 0}
+.theme b{display:flex;justify-content:space-between;gap:8px}
+.theme em{font-style:normal;color:var(--soft);font-weight:500;font-size:14px;white-space:nowrap}
+.theme q{display:block;color:var(--soft);font-size:14px;margin-top:2px}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;margin-top:6px}
+.tag.haute{background:var(--hot);color:#fff}.tag.moyenne{background:var(--rose);color:var(--wine)}.tag.basse{border:1px solid var(--line);color:var(--soft)}
+.prio{background:var(--wine);color:#fff;border-radius:18px;padding:18px 20px;margin:0 0 16px}
+.prio b{color:var(--rose);display:block;margin-bottom:4px}
+.step{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;border-top:1px solid var(--line);padding:14px 0}
+.step span{width:38px;height:38px;border-radius:50%;background:var(--rose);color:var(--wine);display:grid;place-items:center;font-weight:600}
+.step p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.words span{background:var(--rose);color:var(--wine);border-radius:999px;padding:4px 12px;font-size:14px}
+.ideas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(max-width:700px){.ideas{grid-template-columns:minmax(0,1fr)}}
+.idea,.reply{border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.idea p{margin:4px 0 6px;font-weight:600;font-size:18px;font-family:Fraunces,Georgia,serif}
+.idea .angle{font-weight:600;color:var(--hot)}
+.idea .txt{margin-bottom:10px}
+.idea q{display:block;color:var(--soft);font-size:14px;margin-top:10px;border-left:3px solid var(--line);padding-left:10px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.meta span{background:var(--rose);color:var(--wine);border-radius:999px;padding:3px 10px;font-size:13px}
+.plan{border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:14px}
+.ph{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.ph span{width:38px;height:38px;border-radius:50%;background:var(--wine);color:#fff;display:grid;place-items:center;font-weight:600}
+.ph h3{font-size:20px}
+.ph p{margin:4px 0 0;color:var(--soft)}
+.plan ol{margin:8px 0 0;padding-left:22px}
+.plan li{margin:4px 0}
+.idea small,.reply small{color:var(--soft);font-size:13px}
+.reply{margin-bottom:12px}
+.reply .kind{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;display:inline-block;margin-bottom:8px}
+.k-neg{background:var(--hot);color:#fff}.k-mix{background:var(--rose);color:var(--wine)}.k-pos{border:1px solid var(--line);color:var(--soft)}
+.reply blockquote{margin:0 0 10px;padding-left:12px;border-left:3px solid var(--line);color:var(--soft);font-size:14px}
+.reply p{margin:0 0 10px}
+.loading{text-align:center;padding:60px 20px;color:var(--soft)}
+.loading b{display:block;font:600 26px Fraunces,Georgia,serif;color:var(--ink);margin-bottom:8px}
+.copybox{margin-top:14px}
+.copybox textarea{min-height:180px}
+</style>
+<div data-view="rapport" class="band"><div class="wrap" id="rapportWrap">
+<div class="loading" id="rEmpty"><b>Pas encore de rapport</b>Lance une analyse depuis la page « Analyser ».<br><br><a class="btn go" href="#analyser">Lancer une analyse</a></div>
+<div id="rBody" hidden>
+<div class="rhead"><div><h2 id="rTitle"></h2><p id="rMeta"></p></div><div class="row"><button type="button" class="ghost" id="copy">Copier le rapport</button><a class="btn ghost" href="#analyser">Nouvelle analyse</a></div></div>
+<div class="copybox" id="copybox" hidden><p class="hint">La copie automatique est bloquée ici. Le rapport est sélectionné : appuie sur Cmd + C (ou Ctrl + C).</p><textarea id="copyText" readonly></textarea></div>
+<div class="stats" id="stats"></div>
+<div class="dist"><div><h3>Notes</h3><div id="bars"></div></div><div><h3>Sources</h3><div id="sbars"></div></div></div>
+<div class="tabs" role="tablist" id="tabs">
+<button type="button" role="tab" id="t-themes" aria-selected="true">Thèmes</button>
+<button type="button" role="tab" id="t-plan" aria-selected="false">Plan d'action</button>
+<button type="button" role="tab" id="t-msg" aria-selected="false">Messages</button>
+<button type="button" role="tab" id="t-rep" aria-selected="false">Réponses aux avis</button>
+</div>
+<div id="panel"></div>
+</div>
+</div></div>
+
+<!-- POURQUOI -->
+<style>
+.story{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:26px}
+@media(max-width:760px){.story{grid-template-columns:minmax(0,1fr)}}
+.story div{border-radius:20px;padding:24px}
+.story div:nth-child(1){background:var(--wine);color:var(--rose)}
+.story div:nth-child(1) h3{color:#fff}
+.story div:nth-child(2){background:var(--rose);color:var(--wine)}
+.story div:nth-child(3){background:var(--panel);border:1px solid var(--line)}
+.story small{display:block;font-size:13px;font-weight:600;margin-bottom:10px;opacity:.8}
+.story h3{font-size:24px;margin-bottom:10px}
+.story p{margin:0}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
+@media(max-width:620px){.rules{grid-template-columns:minmax(0,1fr)}}
+.rules div{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--panel)}
+.rules b{display:block;font-size:17px;margin-bottom:4px}
+.rules span{color:var(--soft)}
+</style>
+<div data-view="pourquoi" class="band"><div class="wrap">
+<h2>Pourquoi cet outil</h2>
+<div class="story">
+<div><small>Le défi</small><h3>Plus de 1 000 avis à lire</h3><p>Pendant mon alternance dans un groupe hôtelier, j'ai dû analyser les avis clients de plusieurs hôtels et restaurants pour dire aux directeurs ce qui devait changer.</p></div>
+<div><small>Le constat</small><h3>Le tri prend tout le temps</h3><p>Lire, classer, compter, retrouver la bonne phrase : le plus long n'était pas l'analyse. Et pendant ce temps, des avis restaient sans réponse.</p></div>
+<div><small>La solution</small><h3>Une minute au lieu de plusieurs jours</h3><p>Review miner fait le tri. Je garde mon temps pour comprendre, recommander et répondre aux clients.</p></div>
+</div>
+<h2 style="margin-top:clamp(40px,6vw,72px)">Les règles que je me suis fixées</h2>
+<div class="rules">
+<div><b>Les chiffres viennent du code</b><span>Note moyenne, solde, répartition : l'IA n'y touche pas. Elle lit et regroupe, c'est tout.</span></div>
+<div><b>Chaque thème est cité</b><span>Une phrase tirée d'un vrai avis accompagne chaque thème pour vérifier que rien n'est inventé.</span></div>
+<div><b>Chaque message part des clients</b><span>Une idée marketing renvoie toujours à un thème et reprend les mots des clients.</span></div>
+<div><b>Aucun avis sans réponse</b><span>Un avis laissé sans réponse se voit autant qu'un mauvais avis.</span></div>
+</div>
+</div></div>
+
+<!-- FAQ -->
+<style>
+.faq{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(24px,5vw,64px);align-items:start}
+@media(max-width:820px){.faq{grid-template-columns:minmax(0,1fr)}}
+.faq aside{background:var(--wine);color:var(--rose);border-radius:22px;padding:26px}
+@media(min-width:821px){.faq aside{position:sticky;top:84px}}
+.faq aside h2{color:#fff;margin-bottom:12px}
+.faq aside p{margin:0}
+.group{margin-bottom:28px}
+.group h3{font-size:22px;margin-bottom:12px}
+details{background:var(--panel);border:1px solid var(--line);border-radius:16px;margin-bottom:10px}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;font-weight:600;font-size:17px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--rose);color:var(--wine);font-size:20px;line-height:1}
+details[open] summary::after{content:"−";background:var(--wine);color:#fff}
+details p{margin:0;padding:0 20px 18px;color:var(--soft);max-width:70ch}
+</style>
+<div data-view="faq" class="band"><div class="wrap faq">
+<aside>
+<h2>Questions fréquentes</h2>
+<p>Tout ce qu'il faut savoir pour importer tes avis, lire ton rapport et l'utiliser avec tes équipes.</p>
+
+</aside>
+<div>
+<div class="group"><h3>Importer les avis</h3>
+<details><summary>Comment récupérer des milliers d'avis sans copier-coller ?</summary><p>Avec l'import automatique. Colle le lien de la fiche Google Maps ou le domaine du site sur Trustpilot, choisis le nombre d'avis et ils arrivent tout seuls : jusqu'à 400 par fiche Google et 3 000 sur Trustpilot.</p></details>
+<details><summary>Et pour les avis d'un site e-commerce ou les commentaires d'un réseau social ?</summary><p>Choisis « Site internet » ou « Réseaux sociaux », sélectionne tout le texte de la page puis colle-le. Menus, boutons et noms d'utilisateurs sont ignorés : seuls les avis sont gardés. Fais défiler la page avant de copier pour charger plus d'avis.</p></details>
+<details><summary>Je peux importer un fichier ?</summary><p>Oui, un CSV ou un Google Sheet. Une ligne par avis avec au minimum le texte. La note et la source sont facultatives mais elles enrichissent les chiffres.</p></details>
+</div>
+<div class="group"><h3>L'analyse</h3>
+<details><summary>Combien d'avis peut-on analyser ?</summary><p>Jusqu'à 5 000 par analyse. Au-delà de 250 avis, l'analyse se fait par paquets puis une synthèse rassemble tout. Compte environ une minute par tranche de 1 000 avis.</p></details>
+<details><summary>Les avis de deux entreprises peuvent-ils se mélanger ?</summary><p>Non. Si tu changes d'entreprise, les avis de la précédente sont retirés avant l'import. L'analyse porte uniquement sur l'entreprise indiquée à l'étape 1.</p></details>
+<details><summary>Le nombre d'avis par thème est-il exact ?</summary><p>C'est une estimation. Les chiffres du haut du rapport (solde, note moyenne, répartition) sont calculés avis par avis et sont exacts. Vérifie un échantillon avant de présenter un thème comme majoritaire.</p></details>
+</div>
+<div class="group"><h3>Le rapport</h3>
+<details><summary>Qu'est-ce que le solde d'avis ?</summary><p>La part d'avis à 4 ou 5 étoiles moins la part d'avis à 1 ou 2 étoiles. Il va de -100 à +100. Les commentaires sans note n'entrent pas dans ce calcul.</p></details>
+<details><summary>Puis-je publier les réponses telles quelles ?</summary><p>Elles sont pensées pour l'être mais relis-les toujours avant. Elles ne mettent jamais en cause tes équipes et invitent le client à poursuivre en privé.</p></details>
+<details><summary>Comment partager le rapport ?</summary><p>Avec le bouton « Copier le rapport ». Il se colle dans un mail, un document ou une présentation.</p></details>
+</div>
+<div class="group"><h3>Les données</h3>
+<details><summary>Mes avis sont-ils conservés ?</summary><p>Ils restent dans ton navigateur pour que tu les retrouves. Ils ne servent qu'à l'extraction et à l'analyse.</p></details>
+</div>
+</div>
+</div></div>
+
+<style>
+footer{background:var(--wine);color:var(--rose);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer p{margin:0}
+footer a{color:var(--rose)}
+</style>
+<footer class="band"><div class="wrap"><p>© 2026 Review miner. Tous droits réservés.</p><p><a href="#accueil">Accueil</a> · <a href="#analyser">Analyser</a> · <a href="#faq">FAQ</a></p></div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const MAX = 5000, BATCH = 250, RAWMAX = 40000;
+
+
+const HOW = {
+  'Automatique': ["Choisis Google Maps ou Trustpilot, colle le lien de la fiche de l'entreprise (ou son domaine pour Trustpilot) et le nombre d'avis voulu.", "Google Maps : jusqu'à 400 avis par fiche, récents, pertinents, meilleurs et pires mélangés. Trustpilot : jusqu'à 3 000 avis. Compte de quelques secondes à quelques minutes.", "Nécessite le connecteur « Apify Avis », avec les extracteurs d'avis Google Maps et Trustpilot. Apify facture quelques centimes pour 1 000 avis."],
+  'Google Sheet': ['Rassemble tes avis dans un Google Sheet : un export ou le tableau rempli par un scénario Make.', 'Une ligne par avis : la note et la source sont facultatives, le texte est obligatoire.', "Colle le lien du fichier. Nécessite le connecteur Google Sheets."],
+  'Google': ['Cherche la marque sur Google Maps et ouvre sa fiche.', 'Clique sur « Avis » puis fais défiler pour en charger plusieurs dizaines.', 'Sélectionne tout (Cmd + A), copie et colle ci-dessous.'],
+  'Trustpilot': ['Ouvre la page de l\'entreprise sur Trustpilot.', 'Filtre par date ou par note si tu veux puis fais défiler.', 'Sélectionne tout, copie et colle ci-dessous. Répète pour chaque page d\'avis.'],
+  'Site internet': ['Ouvre une fiche produit ou la page avis du site de l\'entreprise.', 'Déplie les avis (« Voir plus ») pour qu\'ils s\'affichent tous.', 'Sélectionne tout, copie et colle ci-dessous.'],
+  'Réseaux sociaux': ['Ouvre un post Instagram, TikTok, Facebook ou LinkedIn de l\'entreprise.', 'Déplie les commentaires (« Afficher plus de commentaires »).', 'Sélectionne les commentaires, copie et colle ci-dessous. Ils n\'ont pas de note : ils comptent dans les thèmes, pas dans le solde.'],
+  'CSV': ['Exporte tes avis depuis ton outil ou prépare un tableau.', 'Une ligne par avis, au format note;source;texte (la note et la source sont facultatives).', 'Choisis le fichier ou colle son contenu ci-dessous.']
+};
+
+let st = { brand: '', sector: 'E-commerce', reviews: [], result: null, picked: [], date: '' };
+try { const s = JSON.parse(localStorage.getItem('rm-state') || 'null'); if (s && Array.isArray(s.reviews)) st = Object.assign(st, s); } catch (e) {}
+if (st.reviews.length && !st.reviewsBrand) { st.reviews = []; }
+const save = () => { try { localStorage.setItem('rm-state', JSON.stringify(st)); } catch (e) {} };
+
+let src = 'Automatique', tab = 't-themes';
+let mcp = null;
+const mcpReady = (window.claude && window.claude.use) ? window.claude.use('mcp').then(m => (mcp = m)).catch(() => null) : Promise.resolve(null);
+async function tool(server, name, input) {
+  const m = mcp || await mcpReady;
+  if (!m) throw { code: 'no_mcp' };
+  let r;
+  r = await m.callTool(server === 'Apify' ? 'Apify Avis' : server, name, input);
+  let p = r && r.payload !== undefined ? r.payload : r;
+  if (typeof p === 'string') { try { p = JSON.parse(p); } catch (e) {} }
+  if (p && p.content && !Array.isArray(p.content) && typeof p.content === 'object') p = p.content;
+  return p;
+}
+function dig(o, test, depth = 0) {
+  if (!o || typeof o !== 'object' || depth > 6) return null;
+  if (test(o)) return o;
+  for (const v of Object.values(o)) { const f = dig(v, test, depth + 1); if (f) return f; }
+  return null;
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let sample = null;
+const ready = (window.claude && window.claude.use) ? window.claude.use('sample').then(s => (sample = s)).catch(() => null) : Promise.resolve(null);
+async function ai(prompt) {
+  const s = sample || await ready;
+  if (!s) throw { code: 'unavailable' };
+  const res = await s(prompt, { modelTier: 'default' });
+  const m = res.text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const raw = m ? m[1] : res.text;
+  return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+}
+const errText = e => e && e.code === 'unavailable' ? "Claude n'est pas disponible ici : ouvre la page depuis claude.ai, connectée à ton compte." : e && e.code === 'rate_limited' ? 'Trop de demandes, réessaie dans une minute.' : e && e.code === 'not_granted' ? 'Autorise Claude à répondre pour continuer.' : "Ça n'a pas marché. Réessaie.";
+
+/* ROUTER */
+const VIEWS = ['accueil', 'analyser', 'rapport', 'pourquoi', 'faq'];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'accueil';
+  for (const el of document.querySelectorAll('[data-view]')) el.classList.toggle('on', el.dataset.view === v);
+  for (const a of document.querySelectorAll('[data-link]')) a.classList.toggle('on', a.dataset.link === v);
+  if (v === 'rapport') drawReport();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* STEP 1 */
+$('brand').value = st.brand; $('sector').value = st.sector;
+const norm = s => String(s || '').trim().toLowerCase();
+$('brand').addEventListener('input', () => { st.brand = $('brand').value; save(); });
+$('brand').addEventListener('change', () => {
+  if (st.reviews.length && norm(st.reviewsBrand) !== norm(st.brand)) { const old = st.reviewsBrand; st.reviews = []; st.reviewsBrand = st.brand; save(); $('addMsg').textContent = `Les avis de ${old} ont été retirés : tu analyses maintenant ${st.brand || 'une autre entreprise'}.`; }
+  drawCollected();
+});
+$('sector').addEventListener('change', () => { st.sector = $('sector').value; save(); });
+
+/* STEP 2 */
+function pickSrc(s) {
+  src = s;
+  for (const b of $('srcs').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.src === s);
+  $('how2').innerHTML = `<b>${s === 'Automatique' ? 'Récupérer les avis automatiquement' : s === 'Google Sheet' ? 'Importer un Google Sheet' : `Comment récupérer les avis ${s === 'CSV' ? "d'un fichier" : s === 'Réseaux sociaux' ? 'des réseaux sociaux' : 'de ' + esc(s === 'Site internet' ? 'son site' : s)}`}</b><ol>${HOW[s].map(x => `<li>${esc(x)}</li>`).join('')}</ol>`;
+  $('fileWrap').hidden = s !== 'CSV';
+  $('autoBox').hidden = s !== 'Automatique';
+  $('sheetBox').hidden = s !== 'Google Sheet';
+  $('rawBox').hidden = s === 'Automatique' || s === 'Google Sheet';
+  if (s === 'Automatique') $('add').textContent = 'Récupérer les avis';
+  if (s === 'Google Sheet') $('add').textContent = 'Importer le fichier';
+  if (s === 'Automatique' || s === 'Google Sheet') return;
+  $('add').textContent = s === 'CSV' ? 'Ajouter le contenu collé' : 'Extraire les avis';
+  $('rawLabel').textContent = s === 'CSV' ? 'Ou colle le contenu du fichier' : 'Colle ici le texte copié';
+}
+$('srcs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pickSrc(b.dataset.src); });
+
+const isNote = s => /^\s*\d([.,]\d)?\s*$/.test(s);
+function parseCSV(text) {
+  const out = [];
+  for (let line of text.split(/\r?\n/)) {
+    line = line.trim(); if (!line) continue;
+    const p = line.split(/[;\t]/);
+    if (/^(note|rating)$/i.test(p[0].trim())) continue;
+    let note = null, source = 'CSV', texte = line;
+    if (p.length >= 3 && isNote(p[0])) { note = parseFloat(p[0].replace(',', '.')); source = p[1].trim() || 'CSV'; texte = p.slice(2).join(';').trim(); }
+    else if (p.length >= 2 && isNote(p[0])) { note = parseFloat(p[0].replace(',', '.')); texte = p.slice(1).join(';').trim(); }
+    if (texte) out.push({ note: note >= 0 && note <= 5 ? note : null, source, texte });
+  }
+  return out;
+}
+function addReviews(items, label) {
+  let note = '';
+  if (st.reviews.length && norm(st.reviewsBrand) !== norm(st.brand)) { note = ` Les avis de ${st.reviewsBrand} ont été retirés.`; st.reviews = []; }
+  st.reviewsBrand = st.brand;
+  const seen = new Set(st.reviews.map(r => r.texte));
+  const fresh = items.filter(r => r.texte && !seen.has(r.texte));
+  st.reviews = st.reviews.concat(fresh);
+  save(); drawCollected();
+  $('addMsg').textContent = fresh.length ? `${fresh.length} avis ajoutés depuis ${label}.` + (items.length > fresh.length ? ` ${items.length - fresh.length} doublons ignorés.` : '') + note : 'Aucun nouvel avis trouvé dans ce texte.' + note;
+  $('raw').value = '';
+}
+const MAXOPT = { gmaps: [100, 200, 400], tp: [200, 500, 1000, 3000] };
+function setMax() { const k = $('aPlat').value; $('aMax').innerHTML = MAXOPT[k].map((v, i) => `<option${i === 1 ? ' selected' : ''}>${v}</option>`).join(''); }
+setMax();
+$('aPlat').addEventListener('change', () => { setMax(); const tp = $('aPlat').value === 'tp'; $('aUrlLabel').textContent = tp ? 'Lien de la page Trustpilot (ou le domaine du site)' : 'Lien de la fiche Google Maps'; $('aUrl').placeholder = tp ? 'https://fr.trustpilot.com/review/marque.com' : 'https://www.google.com/maps/place/...'; });
+
+function mapItem(it, label) {
+  const note = [it.stars, it.rating, it.score].find(v => typeof v === 'number');
+  const texte = [it.text, it.textTranslated, it.reviewText, it.content, it.title].find(v => typeof v === 'string' && v.trim());
+  return texte ? { note: note >= 0 && note <= 5 ? note : null, source: label, texte: texte.trim() } : null;
+}
+const say = t => { $('addMsg').textContent = t; };
+async function importGoogle(url, n) {
+  const seen = new Map();
+  for (const sort of ['newest', 'mostRelevant', 'lowestRanking', 'highestRanking']) {
+    if (seen.size >= n) break;
+    say(`Récupération des avis Google… ${seen.size} pour l'instant`);
+    const r = await tool('Apify', 'compass--Google-Maps-Reviews-Scraper', { method: 'GET', path: '/', query: { place: url, maxReviews: 100, language: 'fr', reviewsSort: sort } });
+    let body = r && r.body !== undefined ? r.body : r;
+    if (typeof body === 'string') body = JSON.parse(body);
+    if (r && r.status && r.status >= 400) throw { code: 'bad_place' };
+    for (const it of (Array.isArray(body) ? body : [])) if (it.reviewId && !seen.has(it.reviewId)) seen.set(it.reviewId, it);
+  }
+  return [...seen.values()].slice(0, n);
+}
+async function importTrustpilot(url, n) {
+  say('Lancement de la récupération Trustpilot…');
+  const started = await tool('Apify', 'automation-lab--trustpilot', { companyUrls: [url.replace(/^https?:\/\/[^/]*trustpilot\.com\/review\//, '').replace(/\/.*$/, '') || url], maxReviewsPerCompany: n, languages: ['all'], sort: 'recency', includeCompanyInfo: false, waitSecs: 45 });
+  const runId = started && started.runId;
+  if (!runId) throw { code: 'no_run' };
+  let status = started.status || 'RUNNING', tries = 0;
+  while (!/SUCCEEDED|FAILED|ABORTED|TIMED-OUT/.test(status) && tries++ < 30) {
+    say(`Récupération Trustpilot en cours… (${Math.max(1, Math.round(tries * 45 / 60))} min)`);
+    const r = await tool('Apify', 'get-actor-run', { runId, waitSecs: 45 });
+    status = (r && r.status) || status;
+  }
+  if (status !== 'SUCCEEDED') throw { code: 'run_failed', status };
+  let items = [];
+  for (let off = 0; off < n; off += 500) {
+    say(`Lecture des avis… ${items.length}`);
+    const r = await tool('Apify', 'get-dataset-items', { runId, clean: true, limit: 500, offset: off, fields: 'rating,title,text' });
+    const page = (r && r.items) || [];
+    items = items.concat(page);
+    if (page.length < 500) break;
+  }
+  return items;
+}
+async function importAuto() {
+  const url = $('aUrl').value.trim(), n = +$('aMax').value, gm = $('aPlat').value === 'gmaps';
+  if (!url) { say('Colle le lien de la fiche.'); return; }
+  if (gm && /goo\.gl|g\.co\//.test(url)) { say("Ce lien est un lien court de partage, que l'outil ne lit pas. Ouvre-le dans ton navigateur : une fois la fiche affichée, copie l'adresse complète dans la barre du haut (elle commence par https://www.google.com/maps/place/) et colle-la ici."); return; }
+  if (gm && !/google\.[a-z.]+\/maps|^Ch[IJ]|^GhIJ/.test(url)) { say("Colle le lien complet de la fiche Google Maps : il commence par https://www.google.com/maps/place/"); return; }
+  try {
+    const items = gm ? await importGoogle(url, n) : await importTrustpilot(url, n);
+    const mapped = items.map(it => mapItem(it, gm ? 'Google' : 'Trustpilot')).filter(Boolean);
+    if (!mapped.length) { say("Aucun avis avec du texte n'a été trouvé. Vérifie le lien."); return; }
+    addReviews(mapped, gm ? 'Google' : 'Trustpilot');
+    if (items.length > mapped.length) say($('addMsg').textContent + ` ${items.length - mapped.length} avis sans texte (seulement des étoiles) ont été ignorés.`);
+  } catch (e) {
+    say(e && e.code === 'no_mcp' ? "L'import automatique n'est pas disponible ici : ouvre la page depuis claude.ai, avec le connecteur « Apify Avis »." : e && (e.code === 'bad_place' || /invalid_input/.test(e.message || '')) ? "Google n'a pas reconnu cette fiche. Copie le lien complet depuis Google Maps." : e && e.code === 'run_failed' ? `La récupération s'est arrêtée (${e.status}). Réessaie avec moins d'avis.` : e && e.message ? 'Erreur : ' + e.message : "La récupération n'a pas marché. Vérifie le lien et réessaie.");
+  }
+}
+async function importSheet() {
+  const m = $('sUrl').value.match(/\/d\/([a-zA-Z0-9_-]{20,})/) || [null, $('sUrl').value.trim()];
+  if (!m[1]) { $('addMsg').textContent = 'Colle le lien du Google Sheet.'; return; }
+  $('addMsg').textContent = 'Lecture du fichier…';
+  try {
+    const r = await tool('Google Sheets', 'get_values', { spreadsheetId: m[1], range: 'A1:Z5001' });
+    const rows = (dig(r, o => Array.isArray(o.values)) || {}).values || [];
+    if (rows.length < 2) { $('addMsg').textContent = 'Le fichier semble vide.'; return; }
+    const head = rows[0].map(x => String(x).toLowerCase().trim());
+    const find = names => head.findIndex(x => names.some(n => x.includes(n)));
+    let ti = find(['avis', 'texte', 'commentaire', 'review', 'text', 'content', 'verbatim']);
+    const ni = find(['note', 'rating', 'stars', 'étoile', 'score']), si = find(['source', 'plateforme', 'platform']);
+    if (ti < 0) ti = head.reduce((best, _, i) => (rows[1][i] || '').length > (rows[1][best] || '').length ? i : best, 0);
+    addReviews(rows.slice(1).map(row => { const n = ni >= 0 ? parseFloat(String(row[ni] || '').replace(',', '.')) : NaN; const t = String(row[ti] || '').trim(); return t ? { note: n >= 0 && n <= 5 ? n : null, source: si >= 0 && row[si] ? String(row[si]).trim() : 'Google Sheet', texte: t } : null; }).filter(Boolean), 'le Google Sheet');
+  } catch (e) {
+    $('addMsg').textContent = e && e.code === 'no_mcp' ? "L'import Google Sheet n'est pas disponible ici : ouvre la page depuis claude.ai, avec le connecteur Google Sheets." : "Impossible de lire ce fichier. Vérifie le lien et que ton compte Google y a accès.";
+  }
+}
+
+$('add').addEventListener('click', async () => {
+  if (src === 'Automatique' || src === 'Google Sheet') { const b = $('add'); b.disabled = true; await (src === 'Automatique' ? importAuto() : importSheet()); b.disabled = false; return; }
+  const raw = $('raw').value.trim();
+  if (!raw) { $('addMsg').textContent = 'Colle d\'abord du texte.'; return; }
+  if (src === 'CSV') { addReviews(parseCSV(raw), 'le fichier'); return; }
+  const btn = $('add'); btn.disabled = true;
+  $('addMsg').textContent = 'Claude cherche les avis dans le texte…';
+  try {
+    const r = await ai(`Voici du texte copié depuis une page ${src} contenant des avis ou des commentaires sur la marque ${st.brand || 'concernée'}. Il peut contenir des menus, des boutons, des noms d'utilisateurs, des dates et des réponses de la marque.
+
+Extrais uniquement les avis ou commentaires écrits par des clients. Ignore les réponses de la marque, les menus, les noms et les dates. Recopie chaque avis mot pour mot, sans le résumer. Si une note sur 5 est visible pour un avis, indique-la, sinon mets null. Ignore les commentaires qui ne contiennent qu'un emoji ou un nom.
+
+Texte :
+"""
+${raw.slice(0, RAWMAX)}
+"""
+
+Réponds uniquement avec ce JSON : {"avis":[{"note":null,"texte":""}]}`);
+    addReviews((r.avis || []).map(a => ({ note: typeof a.note === 'number' && a.note >= 0 && a.note <= 5 ? a.note : null, source: src, texte: String(a.texte || '').trim() })), src);
+  } catch (e) { $('addMsg').textContent = errText(e); }
+  btn.disabled = false;
+});
+$('csv').addEventListener('change', e => { const f = e.target.files[0]; if (f) f.text().then(t => addReviews(parseCSV(t), f.name)); e.target.value = ''; });
+function demo() { st.brand = 'Back Market'; st.reviewsBrand = 'Back Market'; st.reviews = []; st.sector = 'E-commerce'; $('brand').value = st.brand; $('sector').value = st.sector; save(); drawCollected(); pickSrc('Automatique'); $('aPlat').value = 'tp'; $('aPlat').dispatchEvent(new Event('change')); $('aMax').value = '200'; $('aUrl').value = 'backmarket.fr'; $('add').click(); }
+
+function drawCollected() {
+  const by = {};
+  st.reviews.forEach(r => { by[r.source] = (by[r.source] || 0) + 1; });
+  const n = st.reviews.length;
+  $('collected').innerHTML = n ? `<div class="row" style="justify-content:space-between;margin-top:16px"><p style="margin:0;font-weight:600">${n} avis de ${esc(st.reviewsBrand || st.brand || 'l\'entreprise')} rassemblés</p><button type="button" class="ghost" id="wipe">Tout retirer</button></div><p class="hint" style="margin-top:4px">Seuls ces avis seront analysés.</p><div class="basket">${Object.entries(by).map(([k, v]) => `<span>${esc(k)} · ${v}<button type="button" data-del="${esc(k)}" aria-label="Retirer les avis ${esc(k)}">×</button></span>`).join('')}</div><div class="list">${st.reviews.slice(0, 40).map(r => `<div><em>${r.note !== null ? esc(r.note) + '/5' : 'sans note'}</em><span>${esc(r.texte)}</span></div>`).join('')}</div>${n > 40 ? `<p class="hint">Et ${n - 40} autres.</p>` : ''}` : '';
+  $('run').disabled = !n;
+  $('ready').textContent = n ? `${Math.min(n, MAX)} avis seront analysés${n > MAX ? ` (les ${MAX} premiers)` : ''}${Math.min(n, MAX) > BATCH ? `, en ${Math.ceil(Math.min(n, MAX) / BATCH)} paquets` : ''} de ${st.reviewsBrand || st.brand || 'l\'entreprise'}.` : 'Ajoute des avis pour lancer l\'analyse.';
+}
+$('collected').addEventListener('click', e => { if (e.target.id === 'wipe') { st.reviews = []; save(); drawCollected(); $('addMsg').textContent = 'Tous les avis ont été retirés.'; return; } const k = e.target.dataset && e.target.dataset.del; if (k) { st.reviews = st.reviews.filter(r => r.source !== k); save(); drawCollected(); } });
+
+/* STEP 3 */
+function pickReplies(list) {
+  const idx = list.map((r, i) => ({ ...r, i: i + 1 }));
+  const neg = idx.filter(r => r.note !== null && r.note <= 2).sort((a, b) => a.note - b.note).slice(0, 3);
+  const mix = idx.filter(r => r.note === 3).slice(0, 2);
+  const pos = idx.filter(r => r.note !== null && r.note >= 4).sort((a, b) => b.texte.length - a.texte.length).slice(0, 1);
+  const free = idx.filter(r => r.note === null).slice(0, neg.length + mix.length + pos.length ? 0 : 3);
+  return [...neg.map(r => ({ ...r, kind: 'neg' })), ...mix.map(r => ({ ...r, kind: 'mix' })), ...pos.map(r => ({ ...r, kind: 'pos' })), ...free.map(r => ({ ...r, kind: 'mix' }))];
+}
+const JSON_FINAL = `{"ce_qui_plait":[{"theme":"","nb_avis":0,"citation":""}],"ce_qui_coince":[{"theme":"","nb_avis":0,"citation":"","gravite":"haute"}],"a_corriger_en_priorite":"","plan_action":[{"action":"","objectif":"","responsable":"","delai":"","etapes":["","",""],"indicateur":""}],"mots_des_clients":[""],"idees_de_messages":[{"objectif":"","cible":"","angle":"","accroche":"","texte":"","cta":"","canal":"","indicateur":"","preuve":""}],"reponses":[{"avis":0,"reponse":""}]}`;
+const rules = () => `- Au plus 5 thèmes de chaque côté, du plus cité au moins cité. Pour ce qui coince, indique la gravité : haute, moyenne ou basse.
+- Le problème à corriger en priorité, en une phrase.
+- Un plan d'action de 3 chantiers, du plus urgent au moins urgent. Pour chacun : un titre d'action précis, l'objectif mesurable, le service responsable (service client, logistique, équipe en salle, marketing, direction…), un délai réaliste, 3 à 5 étapes concrètes à suivre dans l'ordre (des verbes d'action et des tâches qu'une équipe peut faire dès demain, pas des intentions vagues) et l'indicateur qui prouvera que ça marche.
+- Les expressions que les clients emploient eux-mêmes.
+- 5 messages marketing, pensés comme le ferait une directrice marketing qui doit les défendre devant sa direction puis les confier à son équipe. Chaque message répond à un objectif business précis tiré des avis (rassurer sur un point faible devenu un point fort, convertir de nouveaux clients, fidéliser, relancer des clients déçus, renforcer la notoriété). Varie les objectifs et les étapes du parcours client (découverte, considération, achat, fidélisation). Pour chacun : l'objectif, la cible précise (qui, à quel moment de son parcours), l'angle (le bénéfice mis en avant), une accroche courte et percutante, un texte de 2 phrases maximum compréhensible seul, un appel à l'action concret, le canal et le format les plus adaptés (pub Meta en carrousel, story Instagram, fiche Google, e-mail de relance, fiche produit…), l'indicateur qui dira si le message fonctionne et la preuve, c'est-à-dire une courte citation client qui justifie le message. Interdits : slogans creux, superlatifs non prouvés, promesses que les avis ne permettent pas de tenir, phrases qui pourraient s'appliquer à n'importe quelle entreprise.
+- Une réponse publique pour chacun des avis à traiter, comme le ferait un responsable de la relation client expérimenté. Remercie pour le retour. Pour un avis négatif : reconnais le désagrément vécu sans jamais rejeter la faute sur l'équipe, un salarié ou un service et sans confirmer de faute individuelle ; indique que le retour a été transmis aux équipes concernées et que le point est pris en charge ; invite à poursuivre en message privé ou par e-mail pour régler la situation. Pour un avis mitigé : remercie et réponds au point soulevé. Pour un avis positif : remercie chaleureusement en reprenant un détail de l'avis. Ton adapté au secteur ${st.sector}, 3 phrases maximum, sans promesse impossible, sans formule toute faite et jamais deux réponses qui commencent pareil.
+- Écris en français correct : pas de virgule avant « et », « ou », « pour » ni avant un mot de liaison quand elle n'est pas nécessaire.`;
+const fmtLines = (arr, start) => arr.map((r, i) => `${start + i + 1}.${r.note !== null ? ` (${r.note}/5)` : ''} [${r.source}] ${r.texte}`).join('\n');
+$('run').addEventListener('click', async () => {
+  const list = st.reviews.slice(0, MAX);
+  st.picked = pickReplies(list);
+  const brand = (st.reviewsBrand || st.brand || '').trim() || 'la marque';
+  const toAnswer = st.picked.map(p => `${p.i}. ${p.note !== null ? `(${p.note}/5) ` : ''}${p.texte}`).join('\n') || 'aucun';
+  $('run').disabled = true;
+  try {
+    if (list.length <= BATCH) {
+      $('runMsg').textContent = `Claude lit ${list.length} avis…`;
+      st.result = await ai(`Tu es une analyste marketing spécialisée en e-réputation. Voici ${list.length} avis clients sur la marque ${brand}, secteur : ${st.sector}.
+
+${fmtLines(list, 0)}
+
+Consignes :
+- Repère les thèmes qui reviennent, sans rien inventer. Pour chaque thème : le nombre d'avis qui en parlent et une citation courte (moins de 15 mots) recopiée mot pour mot d'un avis.
+${rules()}
+
+Avis à traiter (numéros) : ${st.picked.map(p => p.i).join(', ') || 'aucun'}
+
+Réponds uniquement avec ce JSON, en français :
+${JSON_FINAL}`);
+    } else {
+      const parts = [], n = Math.ceil(list.length / BATCH);
+      for (let k = 0; k < n; k++) {
+        $('runMsg').textContent = `Claude lit les avis : paquet ${k + 1} sur ${n}…`;
+        const chunk = list.slice(k * BATCH, (k + 1) * BATCH);
+        parts.push(await ai(`Voici ${chunk.length} avis clients sur la marque ${brand} (secteur : ${st.sector}). Repère les thèmes qui reviennent, sans rien inventer. Pour chaque thème : le nombre d'avis de ce paquet qui en parlent et une citation courte (moins de 15 mots) recopiée mot pour mot. Au plus 8 thèmes de chaque côté. Relève aussi les expressions que les clients emploient eux-mêmes.
+
+${fmtLines(chunk, k * BATCH)}
+
+Réponds uniquement avec ce JSON : {"ce_qui_plait":[{"theme":"","nb_avis":0,"citation":""}],"ce_qui_coince":[{"theme":"","nb_avis":0,"citation":""}],"mots_des_clients":[""]}`));
+      }
+      $('runMsg').textContent = 'Synthèse de tous les paquets…';
+      st.result = await ai(`Tu es une analyste marketing spécialisée en e-réputation. ${list.length} avis clients sur la marque ${brand} (secteur : ${st.sector}) ont été analysés en ${n} paquets. Voici les thèmes trouvés dans chaque paquet :
+
+${JSON.stringify(parts)}
+
+Consignes :
+- Regroupe les thèmes identiques ou très proches entre les paquets et additionne leurs nombres d'avis. Garde une des citations proposées, telle quelle.
+${rules()}
+
+Avis à traiter :
+${toAnswer}
+
+Réponds uniquement avec ce JSON, en français :
+${JSON_FINAL}`);
+    }
+    st.date = new Date().toLocaleDateString('fr-FR');
+    st.brandUsed = brand;
+    save();
+    $('runMsg').textContent = '';
+    location.hash = 'rapport';
+  } catch (e) { $('runMsg').textContent = errText(e); }
+  $('run').disabled = !st.reviews.length;
+});
+
+/* REPORT */
+const fmt = n => n.toLocaleString('fr-FR', { maximumFractionDigits: 1 });
+function numbers() {
+  const list = st.reviews.slice(0, MAX), notes = list.map(r => r.note).filter(n => n !== null);
+  const rep = [0,0,0,0,0]; notes.forEach(n => rep[Math.min(4, Math.max(0, Math.round(n) - 1))]++);
+  const by = {}; list.forEach(r => { by[r.source] = (by[r.source] || 0) + 1; });
+  const o = { total: list.length, rated: notes.length, rep, by };
+  if (notes.length) { o.pos = 100 * notes.filter(n => n >= 4).length / notes.length; o.neg = 100 * notes.filter(n => n <= 2).length / notes.length; o.solde = Math.round(o.pos - o.neg); o.avg = notes.reduce((a, b) => a + b, 0) / notes.length; }
+  return o;
+}
+const themeList = (arr, neg) => (arr || []).map(t => `<div class="theme"><b>${esc(t.theme)}<em>${esc(t.nb_avis)} avis</em></b><q>${esc(t.citation)}</q>${neg && t.gravite ? `<span class="tag ${esc(String(t.gravite).toLowerCase())}">Gravité ${esc(t.gravite)}</span>` : ''}</div>`).join('') || '<p class="hint">Rien de marquant.</p>';
+const KIND = { neg: ['k-neg', 'Avis fâché'], mix: ['k-mix', 'Avis mitigé'], pos: ['k-pos', 'Avis positif'] };
+const VIEWS2 = {
+  't-themes': r => `<div class="cols"><div class="col"><h3>Ce qui plaît</h3>${themeList(r.ce_qui_plait)}</div><div class="col"><h3>Ce qui coince</h3>${themeList(r.ce_qui_coince, true)}</div></div>`,
+  't-plan': r => `${r.a_corriger_en_priorite ? `<div class="prio"><b>À corriger en priorité</b>${esc(r.a_corriger_en_priorite)}</div>` : ''}${(r.plan_action || []).map((s, i) => `<div class="plan"><div class="ph"><span>${i + 1}</span><div><h3>${esc(s.action)}</h3>${s.objectif ? `<p>${esc(s.objectif)}</p>` : ''}</div></div><div class="meta">${s.responsable ? `<span>Qui : ${esc(s.responsable)}</span>` : ''}${s.delai ? `<span>Délai : ${esc(s.delai)}</span>` : ''}${s.indicateur ? `<span>À suivre : ${esc(s.indicateur)}</span>` : ''}</div>${(s.etapes || []).length ? `<ol>${s.etapes.map(e => `<li>${esc(e)}</li>`).join('')}</ol>` : (s.pourquoi ? `<p>${esc(s.pourquoi)}</p>` : '')}</div>`).join('')}`,
+  't-msg': r => `${(r.mots_des_clients || []).length ? `<h3 style="font-size:20px;margin-bottom:10px">Les mots des clients</h3><div class="words">${r.mots_des_clients.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}<div class="ideas">${(r.idees_de_messages || []).map(i => `<div class="idea">${i.objectif ? `<small class="angle">${esc(i.objectif)}</small>` : ''}${i.cible ? `<div class="hint" style="margin:2px 0 0">Cible : ${esc(i.cible)}</div>` : ''}<p>${esc(i.accroche || i.message)}</p>${i.texte ? `<div class="txt">${esc(i.texte)}</div>` : ''}${i.angle ? `<div class="hint" style="margin:0 0 6px">Angle : ${esc(i.angle)}</div>` : ''}<div class="meta">${i.cta ? `<span>${esc(i.cta)}</span>` : ''}${i.canal ? `<span>${esc(i.canal)}</span>` : ''}${i.indicateur ? `<span>À suivre : ${esc(i.indicateur)}</span>` : ''}</div>${i.preuve ? `<q>${esc(i.preuve)}</q>` : ''}</div>`).join('')}</div>`,
+  't-rep': r => {
+    if (!st.picked.length) return '<p class="hint">Aucun avis sélectionné pour une réponse.</p>';
+    const reps = r.reponses || [];
+    return st.picked.map(p => { const x = reps.find(y => Number(y.avis) === p.i); const [c, l] = KIND[p.kind]; return `<div class="reply"><span class="kind ${c}">${l}</span><blockquote>${p.note !== null ? esc(p.note) + '/5 · ' : ''}${esc(p.source)} : ${esc(p.texte)}</blockquote><p>${esc(x ? x.reponse : 'Pas de réponse proposée.')}</p><small>À relire et personnaliser avant de publier.</small></div>`; }).join('');
+  }
+};
+function drawReport() {
+  const has = !!st.result;
+  $('rEmpty').hidden = has; $('rBody').hidden = !has;
+  $('navRapport').classList.toggle('off', !has);
+  if (!has) return;
+  const o = numbers();
+  $('rTitle').textContent = `Ce que les clients disent de ${st.brandUsed || st.brand}`;
+  $('rMeta').textContent = `${o.total} avis analysés · ${st.sector} · ${st.date}`;
+  const cards = o.rated ? [[(o.solde > 0 ? '+' : '') + o.solde, "solde d'avis", 1], [fmt(o.avg) + '/5', 'note moyenne'], [Math.round(o.pos) + ' %', 'de satisfaits'], [o.total, `avis, dont ${o.rated} notés`]] : [[o.total, 'commentaires'], ['–', 'sans note'], [Object.keys(o.by).length, 'sources'], ['–', '']];
+  $('stats').innerHTML = cards.map(([v, l, m]) => `<div class="stat${m ? ' main' : ''}"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+  const mx = Math.max(1, ...o.rep);
+  $('bars').innerHTML = o.rated ? [5,4,3,2,1].map(k => `<div class="bar${k <= 2 ? ' neg' : ''}"><span>${k} étoile${k > 1 ? 's' : ''}</span><i style="width:${(100 * o.rep[k-1] / mx).toFixed(1)}%"></i><span>${o.rep[k-1]}</span></div>`).join('') : '<p class="hint">Aucune note dans ces avis.</p>';
+  const sm = Math.max(1, ...Object.values(o.by));
+  $('sbars').innerHTML = Object.entries(o.by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="bar"><span>${esc(k)}</span><i style="width:${(100 * v / sm).toFixed(1)}%"></i><span>${v}</span></div>`).join('');
+  showTab(tab);
+}
+function showTab(id) {
+  tab = id;
+  for (const b of $('tabs').querySelectorAll('button')) b.setAttribute('aria-selected', b.id === id);
+  if (st.result) $('panel').innerHTML = VIEWS2[id](st.result);
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.id); });
+
+function reportText() {
+  const r = st.result, o = numbers(), t = a => (a || []).map(x => `- ${x.theme} (${x.nb_avis} avis) : « ${x.citation} »`).join('\n');
+  return [`CE QUE LES CLIENTS DISENT DE ${(st.brandUsed || st.brand).toUpperCase()}`, `${o.total} avis analysés · ${st.date}`, o.rated ? `Solde d'avis : ${o.solde > 0 ? '+' : ''}${o.solde} · Note moyenne : ${fmt(o.avg)}/5 · Satisfaits : ${Math.round(o.pos)} %` : '', '', 'CE QUI PLAÎT', t(r.ce_qui_plait), '', 'CE QUI COINCE', t(r.ce_qui_coince), '', 'À CORRIGER EN PRIORITÉ', r.a_corriger_en_priorite || '', '', "PLAN D'ACTION", (r.plan_action || []).map((s, i) => `${i + 1}. ${s.action}\nObjectif : ${s.objectif || ''}\nQui : ${s.responsable || ''} · Délai : ${s.delai || ''} · À suivre : ${s.indicateur || ''}\n${(s.etapes || []).map((e, k) => `   ${k + 1}) ${e}`).join('\n')}`).join('\n\n'), '', 'MESSAGES MARKETING', (r.idees_de_messages || []).map(i => `- ${i.accroche || i.message}\n  Objectif : ${i.objectif || ''} · Cible : ${i.cible || ''}\n  ${i.texte || ''}\n  ${i.cta || ''} · ${i.canal || ''} · À suivre : ${i.indicateur || ''}\n  Preuve : ${i.preuve || ''}`).join('\n\n'), '', 'RÉPONSES AUX AVIS', st.picked.map(p => { const x = (r.reponses || []).find(y => Number(y.avis) === p.i); return `Avis : ${p.texte}\nRéponse : ${x ? x.reponse : ''}`; }).join('\n\n')].join('\n');
+}
+$('copy').addEventListener('click', () => {
+  const txt = reportText(), btn = $('copy');
+  const fallback = () => { $('copybox').hidden = false; const ta = $('copyText'); ta.value = txt; ta.focus(); ta.select(); try { document.execCommand('copy'); } catch (e) {} };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => { btn.textContent = 'Rapport copié'; $('copybox').hidden = true; setTimeout(() => { btn.textContent = 'Copier le rapport'; }, 2500); }, fallback);
+  else fallback();
+});
+
+pickSrc('Automatique');
+const TICK = [['Restaurant · Google','Le service était rapide mais le plat est arrivé tiède.'],['E-commerce · Trustpilot','Commande reçue en 48 h, emballage soigné, rien à redire.'],['Hôtel · Google','Chambre impeccable. Dommage que le petit-déjeuner soit si cher.'],['Cosmétique · Site','Ma peau tiraille moins depuis deux semaines.'],['Mode · Instagram','La taille M taille petit, prenez au-dessus.'],['Restaurant · Google','On revient pour le brunch du dimanche, toujours aussi bon.'],['E-commerce · Trustpilot','Remboursement en attente depuis trois semaines.'],['Hôtel · Trustpilot','Accueil chaleureux, on s\'est sentis attendus.'],['Beauté · Google','Rendez-vous décalé deux fois sans prévenir.'],['Mode · Site','La matière est encore plus belle en vrai.']];
+$('track').innerHTML = [...TICK, ...TICK].map(([s, t]) => `<div><small>${esc(s)}</small>${esc(t)}</div>`).join('');
+$('qPlat').addEventListener('change', () => { const v = $('qPlat').value; $('qUrl').disabled = v === 'other'; $('qUrl').placeholder = v === 'tp' ? 'https://fr.trustpilot.com/review/marque.com' : v === 'gmaps' ? 'https://www.google.com/maps/place/...' : 'Tu ajouteras les avis à l\'étape suivante'; });
+$('qf').addEventListener('submit', e => {
+  e.preventDefault();
+  const b = $('qBrand').value.trim(), v = $('qPlat').value, u = $('qUrl').value.trim();
+  if (b) { $('brand').value = b; st.brand = b; $('brand').dispatchEvent(new Event('change')); }
+  if (v === 'other') { pickSrc('Site internet'); location.hash = 'analyser'; return; }
+  pickSrc('Automatique'); $('aPlat').value = v; $('aPlat').dispatchEvent(new Event('change')); $('aUrl').value = u;
+  location.hash = 'analyser';
+  if (u) setTimeout(() => $('add').click(), 300);
+});
+$('qDemo').addEventListener('click', () => setTimeout(demo, 50));
+drawCollected();
+route();
+}
+</script>
+</body>
+</html>

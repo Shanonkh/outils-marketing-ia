@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ad lab</title>
+<meta name="description" content="Colle le lien d'une page produit ou d'une pub de la Meta Ad Library : Ad lab trouve les angles et à qui ils parlent avant d'écrire des briefs de pubs prêts à produire pour 12 types d'annonces.">
+<meta name="claude:search" content="Outil de brief publicitaire au design neutre façon logiciel SaaS : on colle le lien d'une page produit ou d'une pub de la Meta Ad Library, l'outil lit la page, propose des angles avec leur cible et leur niveau de conscience puis écrit des briefs (accroches à tester, storyboard, textes, ciblage, hypothèse) notés sur 100 avec un plan de test. Aussi appelé creative brief generator, analyse de pub, générateur d'angles marketing.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fafaf9,#0b0b0c);--panel:light-dark(#ffffff,#151517);--sunk:light-dark(#f4f4f2,#1c1c1f);
+--line:light-dark(#e7e5e4,#29292d);--line2:light-dark(#d6d3d1,#3a3a40);
+--ink:light-dark(#111110,#f5f5f4);--mute:light-dark(#71706b,#a1a1aa);
+--acc:#c8f03c;--accInk:#111110;--ok:#16a34a;--mid:#d97706;--ko:#dc2626;
+--r:14px;--sh:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.55 Geist,Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-weight:600;letter-spacing:-.025em;line-height:1.1;margin:0}
+.wrap{max-width:1200px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid transparent;font:500 14px Geist,Inter,system-ui,sans-serif;cursor:pointer;text-decoration:none;transition:background .15s,border-color .15s,transform .1s;color:var(--ink);background:transparent}
+button:active{transform:scale(.98)}
+.pri{background:var(--ink);color:var(--bg)}.pri:hover{opacity:.88}.pri[disabled]{opacity:.4;cursor:not-allowed}
+.acc{background:var(--acc);color:var(--accInk);font-weight:600}.acc:hover{filter:brightness(.95)}
+.sec{background:var(--panel);border-color:var(--line)}.sec:hover{border-color:var(--line2)}
+.gho:hover{background:var(--sunk)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px 4px 6px}
+.eyebrow b{background:var(--acc);color:var(--accInk);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:600}
+.muted{color:var(--mute)}
+label,.lbl{display:block;font-size:13px;font-weight:500;margin:0 0 6px}
+input[type=text],input[type=number],textarea,select{width:100%;font:15px/1.45 Geist,Inter,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;transition:border-color .15s}
+input:hover,textarea:hover,select:hover{border-color:var(--line2)}
+textarea{min-height:84px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+[data-view]{display:none}[data-view].on{display:block}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 85%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:60px}
+.logo{display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.logo i{width:24px;height:24px;border-radius:7px;background:var(--ink);display:grid;place-items:center;font-style:normal}
+.logo i::after{content:"";width:9px;height:9px;border-radius:3px;background:var(--acc)}
+.tabsnav{display:flex;gap:2px;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:3px}
+.tabsnav a{font-size:14px;color:var(--mute);text-decoration:none;padding:6px 12px;border-radius:9px;white-space:nowrap}
+.tabsnav a:hover{color:var(--ink)}
+.tabsnav a.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tabsnav a.off{opacity:.4;pointer-events:none}
+@media(max-width:860px){.tabsnav{display:none}.top .cta{display:none}}
+.mnav{display:none}
+@media(max-width:860px){.mnav{display:flex;gap:6px;overflow-x:auto;padding:10px max(4vw,16px);border-bottom:1px solid var(--line)}.mnav a{flex:none;font-size:14px;color:var(--mute);text-decoration:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line)}.mnav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}}
+</style>
+<header class="top"><div class="wrap">
+<a class="logo" href="#accueil"><i></i>Ad lab</a>
+<nav class="tabsnav" aria-label="Navigation"><a href="#accueil" data-link="accueil">Accueil</a><a href="#types" data-link="types">Types d'annonces</a><a href="#studio" data-link="studio">Studio</a><a href="#resultats" data-link="resultats" class="off" data-res>Briefs</a><a href="#faq" data-link="faq">FAQ</a></nav>
+<a class="btn pri cta" href="#studio">Créer des briefs</a>
+</div></header>
+<nav class="mnav" aria-label="Navigation mobile"><a href="#accueil" data-link="accueil">Accueil</a><a href="#studio" data-link="studio">Studio</a><a href="#resultats" data-link="resultats" data-res>Briefs</a><a href="#types" data-link="types">Types</a><a href="#faq" data-link="faq">FAQ</a></nav>
+
+<!-- ACCUEIL -->
+<style>
+.hero{padding:clamp(56px,9vw,120px) 0 48px;text-align:center}
+.hero h1{font-size:clamp(38px,6vw,68px);max-width:17ch;margin:18px auto 0;letter-spacing:-.04em}
+.hero .lead{max-width:58ch;margin:18px auto 0;font-size:17px;color:var(--mute)}
+.composer{max-width:720px;margin:34px auto 0;background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--sh);text-align:start;padding:8px}
+.composer:focus-within{border-color:var(--line2)}
+.modes{display:flex;gap:2px;background:var(--sunk);border-radius:11px;padding:3px;width:max-content;max-width:100%;margin:2px 2px 4px}
+.modes button{min-height:32px;height:32px;padding:0 12px;border-radius:8px;color:var(--mute);font-size:13.5px}
+.modes button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.urlrow{display:flex;gap:8px;align-items:center;padding:6px}
+.urlrow input{flex:1;border:0;background:transparent;font-size:16px;padding:12px 8px}
+.urlrow input:focus-visible{outline:none}
+.urlrow button{flex:none;height:42px;border-radius:11px}
+.hint2{font-size:13px;color:var(--mute);margin:12px 0 0}
+.sec2{padding:clamp(56px,8vw,96px) 0}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.sh h2{font-size:clamp(26px,3.4vw,36px)}
+.sh p{margin:8px 0 0;color:var(--mute);max-width:56ch}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:900px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.tools{grid-template-columns:minmax(0,1fr)}}
+.tool{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.tool .ic{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font:600 17px Geist,sans-serif}
+.tool b{display:block;font-size:14px;font-weight:600}
+.tool small{display:block;font-size:12.5px;color:var(--mute);line-height:1.35}
+.tool button{min-height:30px;height:30px;padding:0 12px;border-radius:999px;font-size:12.5px;background:var(--sunk)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.steps small{display:inline-block;font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 9px;margin-bottom:14px}
+.steps h3{font-size:18px;margin-bottom:6px}
+.steps p{margin:0;color:var(--mute);font-size:14px}
+.band{background:var(--ink);color:var(--bg);border-radius:22px;padding:clamp(28px,5vw,56px);display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+.band h2{font-size:clamp(24px,3.2vw,34px);max-width:22ch}
+</style>
+<main data-view="accueil">
+<section class="hero"><div class="wrap">
+<span class="eyebrow"><b>12</b>types d'annonces · angles · briefs</span>
+<h1>Le brief de tes prochaines pubs, à partir d'un lien</h1>
+<p class="lead">Colle le lien de ta page produit ou d'une pub existante. Ad lab trouve les angles possibles et à qui chacun parle. Tu choisis tes types d'annonces et il écrit un brief prêt à produire pour chacun.</p>
+<form class="composer" id="homeForm">
+<div class="modes" id="homeModes"><button type="button" data-m="page">Une page produit</button><button type="button" data-m="pub">Une pub existante</button></div>
+<div class="urlrow"><label for="homeUrl" style="position:absolute;left:-9999px">Lien</label><input type="url" id="homeUrl" placeholder="https://"><button class="btn acc" type="submit">Analyser →</button></div>
+</form>
+<p class="hint2" id="homeHint"></p>
+<style>
+.deck{margin:64px auto 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center;text-align:start;max-width:1040px}
+@media(max-width:820px){.deck{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;height:clamp(360px,40vw,440px);perspective:1400px}
+.pc{position:absolute;left:50%;top:50%;width:min(360px,82%);margin:0;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.16),0 2px 6px rgba(0,0,0,.06);transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .9s,filter .9s;transform-origin:50% 60%}
+.pc img{display:block;width:100%;height:auto}
+.pc[data-p="0"]{transform:translate(-50%,-50%) rotate(0deg) scale(1);z-index:4;opacity:1}
+.pc[data-p="1"]{transform:translate(-14%,-46%) rotate(7deg) scale(.9);z-index:3;opacity:.95;filter:brightness(.96)}
+.pc[data-p="2"]{transform:translate(-86%,-46%) rotate(-7deg) scale(.9);z-index:2;opacity:.95;filter:brightness(.96)}
+.pc[data-p="3"]{transform:translate(-50%,-40%) rotate(0deg) scale(.8);z-index:1;opacity:0}
+.why h2{font-size:clamp(24px,3vw,32px);margin:10px 0 0}
+.why .lead2{color:var(--mute);margin:10px 0 22px;font-size:15px}
+.why article{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;min-height:200px}
+.why article small{font-size:12.5px;color:var(--mute)}
+.why article h3{font-size:20px;margin:4px 0 10px}
+.why article p{margin:0 0 12px;font-size:14.5px}
+.why .tags{margin-bottom:12px}
+.why .tags span{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mute);margin:0 4px 4px 0;display:inline-block}
+.why a{font-size:13.5px;color:var(--ink)}
+.dots{display:flex;gap:6px;margin-top:14px}
+.dots button{width:28px;min-height:6px;height:6px;padding:0;border-radius:3px;background:var(--line)}
+.dots button[aria-current=true]{background:var(--ink)}
+.credit{font-size:12px;color:var(--mute);margin:10px 0 0}
+</style>
+<div class="deck" aria-label="Exemples de pubs">
+<div class="stage" id="stage"></div>
+<div class="why"><span class="eyebrow"><b>Live</b>Pubs qui tournent en ce moment</span><h2>Ce qui fait marcher ces pubs</h2><p class="lead2">Quatre pubs actives dans la Meta Ad Library, lues comme une creative strategist.</p><article id="whyCard" aria-live="polite"></article><div class="dots" id="dots"></div><p class="credit">Pubs publiques de la Meta Ad Library, propriété de leurs marques.</p></div>
+</div>
+</div></section>
+
+<section class="sec2" style="padding-top:24px"><div class="wrap">
+<div class="sh"><div><h2>Trois étapes</h2></div></div>
+<div class="steps">
+<div><small>01</small><h3>Colle un lien</h3><p>Ta page produit ou une pub de la Meta Ad Library (la tienne ou celle d'un concurrent). L'outil lit la page et en tire l'offre, les preuves et la cible.</p></div>
+<div><small>02</small><h3>Choisis tes angles</h3><p>Les angles possibles, à qui chacun s'adresse, son niveau de conscience et son étape du parcours. Tu gardes ceux qui t'intéressent et tu choisis les types d'annonces.</p></div>
+<div><small>03</small><h3>Reçois tes briefs</h3><p>Accroches à tester, storyboard, textes, ciblage, hypothèse de test et revue créa notée sur 100. Prêts à envoyer à ton graphiste ou ton créateur.</p></div>
+</div>
+</div></section>
+
+<section class="sec2" style="padding-top:0"><div class="wrap">
+<div class="sh"><div><h2>Douze types d'annonces</h2><p>Chaque type répond à un frein précis chez ton client. Tu choisis lesquels décliner.</p></div><a class="btn sec" href="#types">Voir le détail</a></div>
+<div class="tools" id="toolsHome"></div>
+</div></section>
+
+<section class="sec2" style="padding-top:0"><div class="wrap">
+<div class="band"><h2>Une page produit suffit pour sortir dix briefs de pubs.</h2><a class="btn acc" href="#studio">Ouvrir le studio</a></div>
+</div></section>
+</main>
+
+<!-- TYPES -->
+<style>
+.page{padding:40px 0 80px}
+.page>.wrap>h1{font-size:clamp(28px,4vw,40px)}
+.page>.wrap>p.muted{margin:8px 0 28px;max-width:62ch}
+.tjump{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:28px}
+.tjump a{flex:none;font-size:13px;color:var(--mute);text-decoration:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:5px 12px}
+.tjump a:hover{color:var(--ink);border-color:var(--line2)}
+.slide{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,36px);margin-bottom:18px;scroll-margin-top:84px}
+@media(max-width:820px){.slide{grid-template-columns:minmax(0,1fr)}}
+.slide .num{font:600 13px Geist,sans-serif;color:var(--mute)}
+.slide h2{font-size:clamp(26px,3.4vw,38px);margin:6px 0 10px}
+.slide .lead{font-size:16px;margin:0 0 22px;color:var(--mute)}
+.exh{border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:10px;justify-content:flex-end;min-height:180px}
+.exh small{font-size:12px;opacity:.75}
+.exh b{font-size:clamp(22px,2.6vw,30px);line-height:1.1;letter-spacing:-.02em;font-weight:600}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:18px}
+@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr)}}
+.facts div{background:var(--panel);padding:12px 14px}
+.facts small{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.facts b{font-weight:500;font-size:14px}
+.formules{margin:0 0 18px;padding:0;list-style:none;display:grid;gap:6px}
+.formules li{background:var(--sunk);border-radius:10px;padding:9px 12px;font-size:14px}
+.secteurs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.secteurs span{font-size:12.5px;border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+</style>
+<main data-view="types" class="page"><div class="wrap">
+<h1>Types d'annonces</h1>
+<p class="muted">Douze formats qui vendent en social ads. Pour chacun : le frein qu'il lève, le niveau de conscience visé, l'étape du parcours, des formules d'accroche à adapter et l'indicateur à surveiller.</p>
+<nav class="tjump" id="tjump" aria-label="Aller à un type"></nav>
+<div id="slides"></div>
+</div></main>
+
+<!-- STUDIO -->
+<style>
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:32px;align-items:start}
+@media(max-width:980px){.studio{grid-template-columns:minmax(0,1fr)}.sum{display:none}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px}
+.card>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line)}
+.card>header h2{font-size:15px;letter-spacing:-.01em;display:flex;align-items:center;gap:10px}
+.card>header h2 i{font-style:normal;width:22px;height:22px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:12px}
+.card>header small{color:var(--mute);font-size:13px}
+.card>.in{padding:18px}
+.card.locked{opacity:.5;pointer-events:none}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:620px){.g2{grid-template-columns:minmax(0,1fr)}}
+.f{margin-bottom:14px}.f:last-child{margin-bottom:0}
+.opt{color:var(--mute);font-weight:400}
+.seg{display:inline-flex;background:var(--sunk);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{min-height:32px;height:32px;padding:0 12px;border-radius:7px;color:var(--mute);font-size:13.5px}
+.seg button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.fetchrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.lnk{min-height:0;height:auto;padding:0;font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
+.status{font-size:13.5px;margin:10px 0 0;color:var(--mute);display:flex;gap:8px;align-items:center}
+.status.bad{color:var(--ko)}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--ink);animation:spin .8s linear infinite;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.adbox{background:var(--sunk);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.adbox h3{font-size:14px;margin:0 0 8px}
+.adbox .q{font-size:17px;font-weight:600;letter-spacing:-.01em;margin:0 0 10px}
+.adbox ul{margin:6px 0 0;padding-left:18px;font-size:13.5px}
+.adbox .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:10px}
+@media(max-width:560px){.adbox .two{grid-template-columns:minmax(0,1fr)}}
+.adbox small{font-size:12px;color:var(--mute)}
+.angles{display:grid;gap:8px}
+.ang{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:22px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--panel)}
+.ang:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ang .ck{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--line2);display:grid;place-items:center;font-size:12px;margin-top:2px}
+.ang[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.ang[aria-pressed=true] .ck{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.ang b{display:block;font-size:15px;font-weight:600}
+.ang p{margin:3px 0 8px;font-size:13.5px;color:var(--mute)}
+.ang .who{font-size:13.5px;margin:0 0 8px}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tags span{font-size:11.5px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;color:var(--mute)}
+.tpick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(max-width:700px){.tpick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tpick button{justify-content:flex-start;text-align:start;min-height:52px;height:auto;padding:8px 10px;border:1px solid var(--line);background:var(--panel);border-radius:10px;gap:10px}
+.tpick button i{width:26px;height:26px;border-radius:7px;flex:none;font-style:normal;display:grid;place-items:center;font-size:12px;font-weight:600}
+.tpick button span{display:block;font-size:13px;line-height:1.25}
+.tpick button small{display:block;font-size:11.5px;color:var(--mute)}
+.tpick button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.tpick button[aria-pressed=false]{opacity:.6}
+.tpick button em{font-style:normal;font-size:10.5px;font-weight:600;background:var(--acc);color:var(--accInk);border-radius:999px;padding:1px 6px;margin-left:4px}
+.runbar{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 12px 18px;box-shadow:var(--sh)}
+.runbar p{margin:0;font-size:13.5px;color:var(--mute)}
+.prog{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px;width:100%}
+.prog li{display:flex;gap:10px;align-items:center;font-size:13.5px;color:var(--mute)}
+.prog li i{width:16px;height:16px;border-radius:50%;border:2px solid var(--line2);flex:none}
+.prog li.doing{color:var(--ink)}.prog li.doing i{border-color:var(--ink);border-top-color:transparent;animation:spin .8s linear infinite}
+.prog li.done{color:var(--ink)}.prog li.done i{background:var(--ink);border-color:var(--ink)}
+.err{color:var(--ko);font-size:13.5px;margin:8px 0 0}
+.sum{position:sticky;top:84px;background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+.sum h3{font-size:14px;padding:14px 16px;border-bottom:1px solid var(--line);margin:0}
+.sum dl{margin:0;padding:6px 16px 14px}
+.sum dl div{padding:9px 0;border-bottom:1px solid var(--line)}
+.sum dl div:last-child{border-bottom:0}
+.sum dt{font-size:12px;color:var(--mute)}
+.sum dd{margin:2px 0 0;font-size:13.5px;overflow-wrap:anywhere}
+</style>
+<main data-view="studio" class="page"><div class="wrap">
+<h1>Studio</h1>
+<p class="muted">Un lien, des angles, des briefs. Tout reste dans ton navigateur.</p>
+<div class="studio">
+<div>
+<section class="card" id="c1"><header><h2><i>1</i>La source</h2><small>Lue avec ton connecteur Apify</small></header><div class="in">
+<div class="f"><div class="seg" id="mode"><button type="button" data-m="page">Une page produit</button><button type="button" data-m="pub">Une pub existante</button></div></div>
+<div class="f" id="urlBox"><label for="url" id="urlLbl">Lien de la page</label><div class="fetchrow"><input type="url" id="url" placeholder="https://"><button type="button" class="btn pri" id="go">Analyser</button></div><p class="muted" style="font-size:12.5px;margin:6px 0 0" id="urlHint"></p></div>
+<p style="margin:0"><button type="button" class="lnk" id="pasteTg">Pas de lien ou page illisible ? Colle le texte</button></p>
+<div class="f" id="pasteBox" hidden style="margin-top:12px"><label for="paste">Texte de la page ou de la pub</label><textarea id="paste" style="min-height:120px" placeholder="Colle ici le texte de ta page produit ou de la pub."></textarea><button type="button" class="btn sec" id="goPaste" style="margin-top:8px">Analyser ce texte</button></div>
+<div class="status" id="status" aria-live="polite" hidden></div>
+</div></section>
+
+<section class="card locked" id="c2"><header><h2><i>2</i>Ce que l'outil a compris</h2><small>Corrige si besoin</small></header><div class="in">
+<div id="adAnalysis"></div>
+<div class="g2"><div class="f"><label for="company">Entreprise</label><input type="text" id="company"></div><div class="f"><label for="sector">Secteur</label><input type="text" id="sector"></div></div>
+<div class="f"><label for="offer">L'offre</label><input type="text" id="offer"></div>
+<div class="f"><label for="facts">Ce qui est vrai et prouvable</label><textarea id="facts" placeholder="Une info par ligne."></textarea></div>
+<div class="f"><label for="target">La cible</label><textarea id="target" style="min-height:64px"></textarea></div>
+</div></section>
+
+<section class="card locked" id="c3"><header><h2><i>3</i>Les angles</h2><small id="angCount"></small></header><div class="in">
+<p class="muted" style="margin:0 0 12px;font-size:13.5px">Chaque angle part d'un désir ou d'une peur de la cible. Garde ceux que tu veux décliner.</p>
+<div class="angles" id="angles"></div>
+</div></section>
+
+<section class="card locked" id="c4"><header><h2><i>4</i>La campagne et les types d'annonces</h2><div class="row"><button type="button" class="lnk" id="tReco">Conseillés</button><button type="button" class="lnk" id="tAll">Tout</button><button type="button" class="lnk" id="tNone">Aucun</button></div></header><div class="in">
+<div class="f"><span class="lbl">Plateforme</span><div class="seg" id="plat"><button type="button" data-v="meta">Instagram et Facebook</button><button type="button" data-v="tiktok">TikTok</button><button type="button" data-v="linkedin">LinkedIn</button></div></div>
+<div class="g2">
+<div class="f"><label for="goal">Objectif</label><select id="goal"><option>Vendre</option><option>Générer des prospects</option><option>Faire connaître</option><option>Faire venir sur place</option><option>Relancer d'anciens clients</option></select></div>
+<div class="f"><label for="moment">Moment</label><select id="moment"></select></div>
+<div class="f"><label for="budget">Budget de test <span class="opt">· facultatif</span></label><input type="text" id="budget" placeholder="Ex. : 30 € par jour"></div>
+<div class="f"><label for="tone">Ton</label><select id="tone"><option>Direct et rassurant</option><option>Chaleureux</option><option>Expert</option><option>Drôle et décalé</option><option>Premium</option></select></div>
+</div>
+<span class="lbl" style="margin-top:4px">Types d'annonces</span>
+<div class="tpick" id="tpick"></div>
+</div></section>
+
+<form class="runbar" id="sf"><div style="flex:1"><p id="runInfo"></p><ol class="prog" id="prog" hidden><li id="p1"><i></i>Briefs, accroches et storyboards</li><li id="p2"><i></i>Revue créa par une head of paid social</li><li id="p3"><i></i>Top 3 et plan de test</li></ol><p class="err" id="err" aria-live="polite"></p></div><button type="submit" class="btn pri" id="run">Créer les briefs</button></form>
+</div>
+<aside class="sum"><h3>Résumé</h3><dl id="sum"></dl></aside>
+</div>
+</div></main>
+
+<!-- RESULTATS -->
+<style>
+.rhead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.crumb{font-size:13px;color:var(--mute);margin-bottom:6px}
+.rhead h1{font-size:clamp(26px,3.6vw,36px)}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.meta span{font-size:12.5px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 10px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:28px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi small{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mute)}
+.kpi small i{width:7px;height:7px;border-radius:50%}
+.kpi b{display:block;font-size:28px;font-weight:600;letter-spacing:-.03em;margin-top:4px}
+.funnel{display:flex;gap:4px;margin-top:10px}
+.funnel i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.funnel i.on{background:var(--ink)}
+.rtabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:22px;overflow-x:auto}
+.rtabs button{min-height:40px;padding:0 0 2px;border-radius:0;color:var(--mute);border-bottom:2px solid transparent;font-size:14px;white-space:nowrap}
+.rtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+.rtabs button em{font-style:normal;font-size:12px;background:var(--sunk);border-radius:999px;padding:1px 7px;margin-left:4px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.bc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;transition:border-color .15s,box-shadow .15s}
+.bc:hover{border-color:var(--line2);box-shadow:var(--sh)}
+.bc:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.bc .bt{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.bc .ty{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:500}
+.bc .ty i{font-style:normal;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:12px;font-weight:600}
+.bc .rk{font-style:normal;width:24px;height:24px;border-radius:7px;background:var(--acc);color:var(--accInk);display:grid;place-items:center;font-size:12px;font-weight:600}
+.bc .hk{font-size:clamp(20px,2vw,24px);font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.bc .hk::before{content:"« ";color:var(--mute)}.bc .hk::after{content:" »";color:var(--mute)}
+.bc .idea small{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
+.bc .idea b{display:block;font-size:16px;font-weight:600;letter-spacing:-.01em}
+.bc .idea span{display:block;font-size:13.5px;color:var(--mute);margin-top:2px}
+.bc .hk{font-size:clamp(18px,1.8vw,21px)!important}
+.bc .an b{display:block;font-size:14px;font-weight:600}
+.bc .an span{display:block;font-size:13.5px;color:var(--mute)}
+.bc .who{font-size:13px;background:var(--sunk);border-radius:10px;padding:8px 10px}
+.bc .who small{color:var(--mute)}
+.bc .more{font-size:13px;font-weight:500;margin-top:auto}
+.score{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:999px;padding:3px 10px 3px 8px}
+.score::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.s-ok{background:color-mix(in srgb,var(--ok) 12%,transparent);color:var(--ok)}
+.s-mid{background:color-mix(in srgb,var(--mid) 14%,transparent);color:var(--mid)}
+.s-ko{background:color-mix(in srgb,var(--ko) 12%,transparent);color:var(--ko)}
+.gbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.fchips{display:flex;flex-wrap:wrap;gap:6px}
+.fchips button{min-height:30px;height:30px;padding:0 12px;border-radius:999px;font-size:13px;border:1px solid var(--line);background:var(--panel);color:var(--mute)}
+.fchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.plan{grid-template-columns:minmax(0,1fr)}}
+.plan .why{background:var(--ink);color:var(--bg);border-radius:18px;padding:26px}
+.plan .why h3{font-size:22px;margin-bottom:10px}
+.plan .why p{margin:0 0 10px;opacity:.85}
+.plan .vs{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
+.plan .vs span{background:rgba(127,127,127,.22);border-radius:999px;padding:4px 12px;font-size:13px}
+.plan dl{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:18px}
+.plan dl div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+@media(max-width:520px){.plan dl div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.plan dl div:last-child{border-bottom:0}
+.plan dt{color:var(--mute);font-size:13.5px}.plan dd{margin:0;font-weight:500}
+.empty{text-align:center;padding:90px 20px;border:1px dashed var(--line2);border-radius:18px}
+.empty h2{font-size:22px;margin-bottom:8px}
+.empty p{color:var(--mute);margin:0 0 20px}
+.pick{select:none}
+</style>
+<main data-view="resultats" class="page"><div class="wrap">
+<div class="empty" id="rEmpty"><h2>Aucun brief pour l'instant</h2><p>Colle un lien dans le studio pour obtenir tes premiers briefs.</p><a class="btn pri" href="#studio">Ouvrir le studio</a></div>
+<div id="rBody" hidden>
+<div class="rhead"><div><div class="crumb">Briefs</div><h1 id="rTitle"></h1><div class="meta" id="rMeta"></div></div><div class="row"><button type="button" class="btn sec" id="copyTop">Copier le top 3</button><a class="btn pri" href="#studio">Nouveaux briefs</a></div></div>
+<div class="kpis" id="kpis"></div>
+<div class="rtabs" role="tablist" id="rtabs"></div>
+<div id="rPane"></div>
+</div>
+</div></main>
+
+<!-- DRAWER -->
+<style>
+dialog{position:fixed;margin:0 0 0 auto;inset:0 0 0 auto;height:100dvh;max-height:100dvh;width:min(620px,100vw);border:0;border-left:1px solid var(--line);padding:0;background:var(--bg);color:var(--ink);box-shadow:-20px 0 60px rgba(0,0,0,.15)}
+dialog[open]{animation:slide .25s ease-out}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+dialog::backdrop{background:rgba(10,10,10,.35)}
+.dw{display:flex;flex-direction:column;height:100%}
+.dw>header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dw>header b{font-size:15px}
+.dw>header small{display:block;color:var(--mute);font-size:12.5px}
+.dw .x{width:36px;min-height:36px;height:36px;padding:0;border:1px solid var(--line);background:var(--panel)}
+.dw .body{overflow:auto;padding:20px 18px 28px;flex:1}
+.dw h3{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.bsec h3 i{font-style:normal;width:22px;height:22px;border-radius:7px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:12px}
+.dw section.bsec{padding-bottom:22px;border-bottom:1px solid var(--line)}
+.dw section.bsec:last-child{border-bottom:0}
+.dw section{margin-bottom:26px}
+.insight{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.insight b{display:block;font-size:17px;font-weight:600;letter-spacing:-.01em;margin-bottom:4px}
+.insight p{margin:0;color:var(--mute);font-size:14px}
+.insight .tags{margin-top:10px}
+.kv{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv dt{color:var(--mute);font-size:13px}.kv dd{margin:0}
+.kv i{font-style:normal;font-size:12px;color:var(--mute)}.kv i.over{color:var(--ko);font-weight:600}
+.kv ul{margin:0;padding-left:18px}
+@media(max-width:520px){.kv{grid-template-columns:minmax(0,1fr);gap:2px}}
+.hooks{display:grid;gap:6px}
+.hooks>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.hooks b{display:block;font-weight:500}
+.hooks small{display:block;color:var(--mute);font-size:12px}
+.sb{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
+.sb>div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13px}
+.sb small{display:inline-block;font-size:11.5px;font-weight:600;background:var(--sunk);border-radius:999px;padding:1px 8px;margin-bottom:6px}
+.sb p{margin:0 0 4px}
+.sb .emo{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:600;color:var(--ko);background:color-mix(in srgb,var(--ko) 10%,transparent);border-radius:999px;padding:1px 8px}
+.sb em{display:block;font-style:normal;color:var(--mute);font-size:12.5px}
+.crit>div{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.crit i{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:700}
+.crit i.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok)}
+.crit i.half{background:color-mix(in srgb,var(--mid) 16%,transparent);color:var(--mid)}
+.crit i.ko{background:color-mix(in srgb,var(--ko) 14%,transparent);color:var(--ko)}
+.crit p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.dw footer{display:flex;gap:8px;padding:14px 18px;border-top:1px solid var(--line);flex-wrap:wrap}
+.dw footer .err{width:100%;margin:0}
+.imp{width:100%}
+.ichips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.ichips button{min-height:30px;height:30px;padding:0 11px;border-radius:999px;font-size:12.5px;border:1px solid var(--line);background:var(--panel);color:var(--mute)}
+.ichips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.irow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.hooks .scr{display:block;margin-top:6px;font-size:13px}
+.hooks .scr span{display:inline-block;background:var(--sunk);border-radius:6px;padding:1px 7px;font-weight:500}
+.hooks .mdl{display:block;margin-top:6px;font-size:12px;color:var(--mute)}
+.hooks .mdl b{display:inline;font-weight:500;color:var(--ink)}
+</style>
+<dialog id="dlg" aria-label="Brief"><div class="dw"><header><div><b id="dT"></b><small id="dS"></small></div><div class="row"><span id="dScore"></span><button type="button" class="x" id="dlgX" aria-label="Fermer">✕</button></div></header><div class="body" id="dBody"></div><footer><div class="imp" id="imp" hidden><span class="lbl">Améliorer ce brief</span><div class="ichips" id="ichips"></div><div class="irow"><input type="text" id="fixTxt" placeholder="Ou dis ce que tu veux changer, ex. : vise les étudiants, ton plus drôle"><button type="button" class="btn pri" id="fix">Améliorer</button></div></div><div class="row" style="justify-content:space-between;width:100%"><div class="row"><button type="button" class="btn sec" id="cpBrief">Copier le brief</button><button type="button" class="btn pri" id="impTg">Améliorer ce brief</button></div><button type="button" class="lnk" id="undo" hidden>Revenir à la version précédente</button></div><p class="err" id="dErr"></p></footer></div></dialog>
+
+<!-- FAQ -->
+<style>
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(24px,5vw,64px);align-items:start}
+@media(max-width:820px){.faq{grid-template-columns:minmax(0,1fr)}}
+.faq h1{font-size:clamp(28px,4vw,40px)}
+.grp{margin-bottom:26px}
+.grp h2{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:0;margin-bottom:6px}
+.faq details{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:16px 0;font-weight:500}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--mute);font-size:18px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details p{margin:0 0 18px;color:var(--mute);max-width:66ch}
+</style>
+<main data-view="faq" class="page"><div class="wrap faq">
+<div><h1>Questions fréquentes</h1><p class="muted" style="margin-top:10px">Comment les briefs sont pensés, notés et utilisés.</p></div>
+<div>
+<div class="grp"><h2>Le lien</h2>
+<details><summary>Quels liens je peux coller ?</summary><p>Une page produit ou d'offre (fiche produit, menu, chambre d'hôtel, page de service) ou une pub de la Meta Ad Library : ouvre la pub, clique sur « Voir les détails de la publicité » et copie le lien de la page. Ça marche avec tes pubs comme avec celles d'un concurrent.</p></details>
+<details><summary>Pourquoi il faut le connecteur Apify ?</summary><p>Une page web ne peut pas en lire une autre toute seule. Ad lab passe par ton connecteur Apify sur claude.ai pour récupérer le texte de la page. Sans connecteur ou si la page ne se lit pas, colle simplement son texte.</p></details>
+<details><summary>Et si la page est mal lue ?</summary><p>Tout ce que l'outil a compris s'affiche à l'étape 2 et se corrige à la main avant de créer les briefs.</p></details>
+</div>
+<div class="grp"><h2>Les briefs</h2>
+<details><summary>Quelle différence entre un brief et un texte de pub ?</summary><p>Un texte, c'est une phrase. Un brief part d'un angle : un désir ou une peur précise de la cible. Il donne trois accroches à tester, le storyboard, la direction artistique, les textes, le ciblage et l'hypothèse que la pub permet de vérifier. C'est ce qu'on envoie à un graphiste ou à un créateur de contenu.</p></details>
+<details><summary>D'où viennent les accroches ?</summary><p>D'une bibliothèque d'environ 65 modèles d'accroches qui ont fait leurs preuves sur Instagram et TikTok (éducatif, comparaison, contre-idée reçue, storytelling, preuve, coulisses, curiosité), adaptés en français. Chaque brief en propose trois, de mécaniques différentes, choisies selon le niveau de conscience de la cible. Le modèle utilisé est indiqué sous chaque accroche. La phrase de fin suit le même principe avec des modèles d'appels à l'action.</p></details>
+<details><summary>Pourquoi les storyboards partent d'une douleur ?</summary><p>Une pub qui ne fait rien ressentir se fait scroller. Chaque storyboard suit un arc : une scène où la cible vit sa douleur ou son envie, la tension puis le soulagement apporté par l'offre. Chaque temps indique l'émotion visée et la revue créa pénalise un storyboard plat.</p></details>
+<details><summary>C'est quoi le niveau de conscience ?</summary><p>C'est ce que ta cible sait déjà. Quelqu'un qui ne connaît pas encore son problème n'a pas besoin du même message que quelqu'un qui compare deux offres. Chaque angle indique le niveau qu'il vise et l'étape du parcours client qui va avec : notoriété, considération, conversion ou fidélisation.</p></details>
+<details><summary>Les briefs peuvent-ils inventer des promesses ?</summary><p>Non. Ils ne s'appuient que sur ce qui est indiqué comme vrai et prouvable à l'étape 2. La revue créa pénalise toute promesse qui n'en vient pas.</p></details>
+</div>
+<div class="grp"><h2>La note</h2>
+<details><summary>Comment la note sur 100 est-elle calculée ?</summary><p>Une head of paid social, différente de celle qui a écrit les briefs, juge l'accroche, la clarté de l'angle, l'insight, la preuve, le format et le niveau de conscience. La page vérifie elle-même les longueurs, les superlatifs et l'appel à l'action.</p></details>
+<details><summary>Une bonne note garantit-elle une bonne pub ?</summary><p>Non. Elle dit que le brief est solide sur le papier. Seul un test en conditions réelles désigne la gagnante : c'est le rôle du plan de test et de sa règle de décision.</p></details>
+</div>
+</div>
+</div></main>
+
+<style>
+.foot{border-top:1px solid var(--line);padding:24px 0;font-size:13px;color:var(--mute)}
+.foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot p{margin:0}.foot a{color:var(--mute)}
+</style>
+<footer class="foot"><div class="wrap"><p>© 2026 Ad lab. Tous droits réservés.</p><p><a href="#types">Types d'annonces</a> · <a href="#studio">Studio</a> · <a href="#faq">FAQ</a></p></div></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const TYPES = [
+  { id: 'panier', name: 'Panier détaillé', use: "Un vrai panier détaillé produit par produit avec le total et l'économie.", frein: 'Le prix paraît flou', fmt: 'Statique', th: 1, aw: 'Prêt à acheter', stage: 'Conversion', sect: ['E-commerce', 'Beauté', 'Restauration'], form: ['Ton panier [occasion] pour [prix] €', 'Tout ça pour moins de [prix] €'], kpi: 'Taux de clic et panier moyen', ex: 'Ton panier de Noël, ligne par ligne' },
+  { id: 'cadeau', name: 'Idée cadeau', use: 'Quoi offrir, à qui, à quel prix et pour quelle occasion.', frein: 'On ne sait pas quoi offrir', fmt: 'Carrousel', th: 3, aw: 'Conscient de la solution', stage: 'Considération', sect: ['E-commerce', 'Mode', 'Beauté', 'Hôtellerie'], form: ['Le cadeau pour [personne] qui a déjà tout', "Livré avant le [date] si tu commandes aujourd'hui"], kpi: 'Taux de conversion', ex: "Le cadeau qu'elle ne s'achètera jamais" },
+  { id: 'saison', name: 'Saisonnier', use: "L'offre accrochée à un moment : résolutions, rentrée, soldes, fêtes.", frein: "Pas de raison d'agir maintenant", fmt: 'Statique', th: 0, aw: 'Conscient du problème', stage: 'Notoriété', sect: ['Tous secteurs'], form: ["Pas besoin d'attendre [date] pour [résultat]", '[Moment] : [bénéfice] sans [douleur]'], kpi: "Taux d'arrêt du scroll", ex: "Pas besoin d'attendre janvier" },
+  { id: 'avantapres', name: 'Avant / après', use: 'Le changement concret que le client obtient.', frein: 'Le résultat est difficile à imaginer', fmt: 'Carrousel', th: 4, aw: 'Conscient du problème', stage: 'Considération', sect: ['Beauté', 'Immobilier', 'Conciergerie', 'Services'], form: ['Avant : [douleur]. Après : [résultat]', '[Durée] pour passer de [A] à [B]'], kpi: 'Taux de clic', ex: 'Avant : 3 h de ménage. Après : 0.' },
+  { id: 'avis', name: 'Avis client en visuel', use: 'Un vrai avis au centre du visuel avec les étoiles.', frein: 'On ne fait pas confiance à la marque', fmt: 'Statique', th: 5, aw: 'Conscient du produit', stage: 'Conversion', sect: ['Restauration', 'Hôtellerie', 'E-commerce', 'Services B2B'], form: ['« [verbatim client] »', "[Nombre] clients l'ont dit avant toi"], kpi: 'Taux de conversion', ex: '« Reçu en 48 h, comme neuf »' },
+  { id: 'comparatif', name: 'Comparatif', use: "Deux options face à face : nous contre l'alternative.", frein: 'On hésite avec une autre option', fmt: 'Statique', th: 0, aw: 'Conscient de la solution', stage: 'Considération', sect: ['E-commerce', 'Services B2B', 'Immobilier'], form: ['[Nous] ou [alternative] ?', 'Même [résultat], [écart] de moins'], kpi: 'Taux de clic', ex: 'Neuf ou reconditionné ?' },
+  { id: 'objection', name: 'Objection levée', use: "La réponse noir sur blanc à la question qui bloque l'achat.", frein: 'Une peur précise', fmt: 'Carrousel', th: 2, aw: 'Conscient du produit', stage: 'Conversion', sect: ['E-commerce', 'Services B2B', 'Conciergerie'], form: ['Et si [peur] ?', "La question qu'on nous pose le plus"], kpi: 'Taux de conversion', ex: 'Et si ça tombe en panne ?' },
+  { id: 'contre', name: 'Accroche contre-intuitive', use: 'Une opinion tranchée qui surprend et donne envie de lire.', frein: 'Le message ressemble à tous les autres', fmt: 'Statique', th: 3, aw: 'Pas encore conscient du problème', stage: 'Notoriété', sect: ['Services B2B', 'Beauté', 'Mode'], form: ['Arrête de [habitude]', 'Opinion impopulaire : [idée]'], kpi: "Taux d'arrêt du scroll et commentaires", ex: "Arrête d'acheter ton téléphone neuf" },
+  { id: 'chiffre', name: 'Chiffre choc', use: 'Un chiffre vérifiable, énorme, lisible en une seconde.', frein: 'La preuve manque', fmt: 'Statique', th: 2, aw: 'Conscient de la solution', stage: 'Notoriété', sect: ['E-commerce', 'Services B2B', 'Restauration'], form: ['[Chiffre] [unité]', '[Chiffre] clients en [période]'], kpi: "Taux d'arrêt du scroll", ex: '12 000 couverts servis cette année' },
+  { id: 'ugc', name: 'UGC face caméra', use: 'Une vraie personne raconte son expérience, comme un ami.', frein: 'La pub fait trop pub', fmt: 'Vidéo', th: 1, aw: 'Conscient du problème', stage: 'Considération', sect: ['Beauté', 'Mode', 'E-commerce', 'Restauration'], form: ["J'étais sceptique, mais…", '3 choses que personne ne te dit sur [sujet]'], kpi: "Taux d'arrêt du scroll et visionnage à 50 %", ex: "J'étais sceptique, mais…" },
+  { id: 'coulisses', name: 'Coulisses', use: 'Comment le produit est fait, testé ou préparé.', frein: 'On doute de la qualité', fmt: 'Vidéo', th: 4, aw: 'Conscient de la solution', stage: 'Considération', sect: ['Restauration', 'Mode', 'Hôtellerie', 'Artisanat'], form: ['Ce qui se passe avant que [produit] arrive chez toi', '[Nombre] étapes avant [résultat]'], kpi: 'Taux de visionnage', ex: '6 h du matin en cuisine' },
+  { id: 'liste', name: 'Liste en carrousel', use: '« 3 raisons de… », « 5 erreurs à éviter » : utile et sauvegardé.', frein: "Pas assez d'informations", fmt: 'Carrousel', th: 5, aw: 'Conscient du problème', stage: 'Notoriété', sect: ['Services B2B', 'Beauté', 'Immobilier', 'Conciergerie'], form: ['[N] erreurs à éviter quand [situation]', '[N] raisons de [action]'], kpi: 'Enregistrements et partages', ex: '5 erreurs avant de louer ton appartement' }
+];
+
+/* Bibliothèque d'accroches et d'appels à l'action, adaptée en français */
+const HOOKS = [
+['EDU','Voici exactement combien de [produit] il te faut pour [résultat]'],
+['EDU',"J'ai mis [X] ans à comprendre ça, je te l'explique en 1 minute"],
+['EDU','Quand tu achètes [produit], voici les [N] choses à faire tout de suite'],
+['EDU','Si je repartais de zéro pour [résultat], voici exactement ce que je ferais'],
+['EDU','Si tu es [cible] et que tu veux [résultat], écoute bien'],
+['EDU','Tout le monde te dit de [action], personne ne te montre comment'],
+['EDU',"Ne commence pas à [action] avant d'avoir vu ça"],
+['EDU','Les [N] erreurs que je vois tout le temps quand on [action]'],
+['EDU',"Voici à quoi ressemble [chose] quand tu [action] et quand tu ne le fais pas"],
+['EDU','De [avant] à [après] en [N] étapes simples'],
+['EDU',"Arrête d'acheter ton [produit] comme ça, achète-le comme ça"],
+['EDU',"Voici ce qu'il faut regarder avant d'acheter [produit]"],
+['EDU',"Ce qui abîme ton [objet] sans que tu t'en rendes compte"],
+['EDU','Donne-moi 10 secondes et je te dis lequel est fait pour toi'],
+['EDU','Les questions à poser avant de [action]'],
+['EDU',"Si tu n'as que [durée] pour [résultat], voici exactement quoi faire"],
+['COMP','Ceci est un [A] et ceci est un [B]'],
+['COMP','Pour le prix de [A], tu peux avoir tout ça'],
+['COMP',"Même [résultat] mais l'un coûte [X] et l'autre [Y]"],
+['COMP','[Produit] pas cher contre [produit] cher'],
+['COMP','Ces deux [produits] sont identiques. Sauf que…'],
+['COMP',"On me demande souvent : [A] ou [B] ? Ce n'est même pas serré"],
+['COMP','Voici [chose] avant [action] et voici après'],
+['COMP','Tu te sentirais plus [trait] dans celui-ci ou dans celui-là ?'],
+['COMP','Ce groupe a fait [action], celui-là non. Regarde la différence'],
+['MYTHE',"Non, [idée reçue] n'est pas vrai"],
+['MYTHE','On t\'a toujours dit « [cliché] ». C\'est faux'],
+['MYTHE',"Arrête d'utiliser [produit] pour [résultat]"],
+['MYTHE','Laisse-moi te dé-influencer de [produit ou habitude]'],
+['MYTHE',"Tu n'es pas nul en [domaine], on ne t'a juste jamais montré comment"],
+['MYTHE',"Il est temps de jeter ton [objet], tu n'en as plus besoin"],
+['MYTHE','Si tu fais [action] comme ça, tu le fais mal'],
+['MYTHE',"Ce n'est pas parce que tu [action] que tu es [étiquette]"],
+['MYTHE','Tout le monde dit que [chose] est impossible. Je vais te prouver le contraire'],
+['MYTHE',"Il n'y a aucune raison de [douleur] tous les jours juste pour [résultat]"],
+['STORY',"Il y a [X] ans, j'ai décidé de [décision]"],
+['STORY',"Hier, j'étais à [lieu] quand j'ai remarqué quelque chose de [adjectif]"],
+['STORY',"Je n'ai pas de plan B donc ça doit marcher"],
+['STORY','Voici comment [objet ou événement] a changé ma vie'],
+['STORY',"Je pensais que [produit] allait régler [problème]. Voici ce qui s'est vraiment passé"],
+['STORY',"Quand j'ai lancé [projet], on m'a dit [remarque]"],
+['STORY',"J'ai tout fait comme il fallait. Et pourtant…"],
+['STORY','Est-ce possible de [résultat] en seulement [durée] ?'],
+['STORY',"J'ai acheté [produit] à [prix]. Voilà ce que j'en ai fait"],
+['STORY',"Il y a [durée], j'étais [avant] parce que [douleur]"],
+['STORY','Viens avec moi [action]'],
+['STORY',"J'ai fait [action] tous les jours pendant [durée]. Voici ce qui a changé"],
+['PREUVE','Avant, mon [chose] ressemblait à ça. Maintenant, à ça'],
+['PREUVE',"Mon client est passé de [avant] à [après] sans [douleur]"],
+['PREUVE',"J'ai obtenu [résultat] sans [douleur]. Voici comment"],
+['PREUVE',"Personne ne me croit quand je dis que je suis passé de ça à ça"],
+['PREUVE','Tout le monde me complimente sur mon [chose] grâce à une seule habitude'],
+['PREUVE','Après [résultat], voici la leçon que j\'ai apprise à la dure'],
+['PREUVE','Les produits que j\'utilise pour [résultat] en tant que [métier]'],
+['PREUVE','[Nombre] personnes ont déjà [action]. Voici pourquoi'],
+['COUL',"Une journée dans la vie d'un [métier]"],
+['COUL','Viens travailler avec moi en tant que [métier]'],
+['COUL','Jour [N] de [défi]'],
+['COUL',"Ce qui se passe avant que [produit] arrive chez toi"],
+['CURIO','Et si je te disais que [produit] pouvait [résultat] ?'],
+['CURIO','Tu savais que [fait surprenant] ?'],
+['CURIO','Combien de temps faut-il vraiment pour [résultat] ?'],
+['CURIO','Voici ce que [somme] t\'offre vraiment chez [lieu]'],
+['CURIO','Ça, c\'est [grand nombre] de [produit]'],
+['CURIO','Je crois que je viens de trouver le meilleur raccourci pour [résultat]'],
+['CURIO','Personne ne parle du vrai coût de [action]']
+].map(([c, t], i) => ({ id: 'H' + (i + 1), c, t }));
+const HCAT = { EDU: 'Éducatif', COMP: 'Comparaison', MYTHE: 'Contre-idée reçue', STORY: 'Storytelling', PREUVE: 'Preuve et résultat', COUL: 'Coulisses', CURIO: 'Curiosité' };
+const CTAS = [
+['SUIVRE','Abonne-toi pour plus de conseils sur [domaine]'],
+['SUIVRE','Tu galères avec [douleur] ? Abonne-toi pour d\'autres astuces qui t\'aideront à [résultat]'],
+['SUIVRE',"Tu es [cible] et tu veux [résultat] ? Abonne-toi, je montre tout"],
+['PROSPECT','Je suis passé de [avant] à [résultat] en [durée]. Tu veux la même chose ? Écris « [MOT] » en commentaire'],
+['PROSPECT','Mon client est passé de [avant] à [résultat] en [durée]. Tu veux le même résultat ? Écris « [MOT] »'],
+['PROSPECT',"J'aide les [cible] à obtenir [résultat] sans [douleur]. Écris « [MOT] » pour en savoir plus"],
+['PROSPECT','Tu as les étapes. Tu préfères qu\'on le fasse pour toi ? Écris « [MOT] »'],
+['PROSPECT',"On s'occupe de [étape 1], [étape 2] et [étape 3]. Pour toi. Écris « [MOT] »"],
+['RESSOURCE','Tu veux le détail de [méthode] ? Écris « [MOT] » et je t\'envoie le guide gratuit'],
+['RESSOURCE',"J'ai préparé [ressource] que tu peux reprendre telle quelle. Écris « [MOT] » et je te l'envoie"],
+['RESSOURCE',"Maintenant que tu sais [acquis], il te manque [compétence]. Écris « [MOT] » pour la ressource gratuite"],
+['ACHAT','Clique sur [bouton] et reçois-le avant [date]'],
+['ACHAT','[Offre] jusqu\'au [date], c\'est sur [site]'],
+['ACHAT','Réserve ta [table ou chambre] en deux clics, il reste [disponibilité]'],
+['ACHAT','Commande aujourd\'hui, [bénéfice concret] dès [délai]']
+].map(([c, t], i) => ({ id: 'C' + (i + 1), c, t }));
+const CCAT = { SUIVRE: 'Abonnement', PROSPECT: 'Prise de contact', RESSOURCE: 'Ressource gratuite', ACHAT: 'Achat ou réservation' };
+const hookById = id => HOOKS.find(x => x.id === String(id || '').trim().toUpperCase());
+const ctaById = id => CTAS.find(x => x.id === String(id || '').trim().toUpperCase());
+const LIBTXT = `MODÈLES D'ACCROCHES (adapte-les, ne les recopie pas) :
+${HOOKS.map(x => `${x.id} [${HCAT[x.c]}] ${x.t}`).join('\n')}
+
+MODÈLES D'APPELS À L'ACTION PARLÉS (pour la fin de la vidéo ou du texte) :
+${CTAS.map(x => `${x.id} [${CCAT[x.c]}] ${x.t}`).join('\n')}
+
+Repères : pas encore conscient du problème → Contre-idée reçue, Storytelling, Curiosité. Conscient du problème → Éducatif, Storytelling. Conscient de la solution → Comparaison, Éducatif. Conscient du produit ou prêt à acheter → Preuve et résultat, Comparaison. Objectif « Vendre » ou « Faire venir sur place » → appel « Achat ou réservation ». « Générer des prospects » → « Prise de contact » ou « Ressource gratuite ». « Faire connaître » → « Abonnement ».`;
+const EMO = "Storyboard : il doit faire ressentir quelque chose. Le premier temps montre une scène précise où la cible vit sa douleur, sa frustration, sa peur ou son envie (un moment reconnaissable de son quotidien, pas une idée abstraite). Le milieu fait monter la tension ou le contraste. Le soulagement arrive avec l'offre puis la fin. Chaque temps indique l'émotion visée (ex. honte, agacement, culpabilité, peur de manquer, fierté, soulagement). Interdit : plan produit posé sur fond neutre sans situation humaine, description de mise en page sans émotion.";
+const CREA = `Créativité : chaque brief repose sur une idée créative, pas sur une description de l'offre. Pour chaque type d'annonce, imagine d'abord 3 idées puis garde la plus surprenante et la plus mémorable. Chaque brief utilise un procédé créatif différent, par exemple : détournement d'un format connu des réseaux (POV, « dis-moi sans me dire », faux tutoriel, interview de rue, conversation par messages, note de téléphone, liste de courses, fausse pub d'une autre époque), personnification de l'objet, exagération assumée, contraste brutal entre deux situations, mise en scène d'un moment gênant ou drôle, détail inattendu qui raconte tout. L'idée doit pouvoir se résumer en une phrase et donner envie de la regarder jusqu'au bout.`;
+const STYLE = "Style : parle comme une vraie personne, pas comme une marque. Utilise les détails concrets de l'offre (noms de produits, prix, délais, chiffres présents dans les preuves). Bannis les formules publicitaires usées (« découvrez », « profitez », « ne manquez pas », « idéal pour », « de qualité ») et toute phrase qui pourrait servir à n'importe quelle marque.";
+
+const STAGES = ['Notoriété', 'Considération', 'Conversion', 'Fidélisation'];
+const OLDST = { 'Découverte': 'Notoriété', 'Relance': 'Fidélisation' };
+const OBJ = { meta: ['Notoriété', 'Trafic', 'Interactions', 'Prospects', "Promotion de l'application", 'Ventes'], tiktok: ['Couverture', 'Trafic', 'Vues de vidéo', 'Interactions avec la communauté', 'Génération de prospects', 'Ventes'], linkedin: ['Notoriété de la marque', 'Visites du site web', 'Engagement', 'Vues de vidéos', 'Génération de leads', 'Conversions sur le site'] };
+const OBJN = { meta: 'Meta', tiktok: 'TikTok', linkedin: 'LinkedIn' };
+const AW = 'Pas encore conscient du problème, Conscient du problème, Conscient de la solution, Conscient du produit, Prêt à acheter';
+const MOMENTS = ["Toute l'année", 'Noël', 'Nouvel An et résolutions', 'Saint-Valentin', 'Fête des mères', 'Soldes', 'Black Friday', 'Rentrée', 'Été', 'Lancement'];
+const FMT = {
+  meta: { name: 'Instagram et Facebook', fields: [['principal', 'Texte principal', 125], ['titre', 'Titre', 40]], place: 'Reels, Stories, fil' },
+  tiktok: { name: 'TikTok', fields: [['principal', "Texte de l'annonce", 100]], place: 'Fil Pour toi, Spark Ads' },
+  linkedin: { name: 'LinkedIn', fields: [['principal', "Texte d'introduction", 150], ['titre', 'Titre', 70]], place: 'Fil, publication sponsorisée' }
+};
+const SUPER = /\b(meilleur|meilleure|meilleurs|n°\s?1|numéro un|imbattable|révolutionnaire|incroyable|parfait|parfaite|le plus|la plus)\b/i;
+const CTAre = /\b(découvr|command|réserv|profit|essai|essay|teste|achète|achet|inscri|télécharg|demande|contacte|viens|venez|obtien|prends|choisis|rejoin|abonne|visite|en savoir|voir|économis|commence|offre|offrir|craque)/i;
+const CRIT = [
+  { id: 'hook', label: "L'accroche arrête le scroll", weight: 20 },
+  { id: 'angle', label: 'Un seul angle, compris en 3 secondes', weight: 15 },
+  { id: 'insight', label: "Part d'un vrai désir ou d'une vraie peur", weight: 15 },
+  { id: 'preuve', label: 'Preuve vérifiable', weight: 12 },
+  { id: 'format', label: 'Format pensé pour la plateforme', weight: 10 },
+  { id: 'conscience', label: 'Message adapté au niveau de conscience', weight: 10 },
+  { id: 'creatif', label: 'Idée créative surprenante, pas vue partout', weight: 12 },
+  { id: 'emotion', label: 'Le storyboard fait ressentir une émotion ou une douleur', weight: 12 },
+  { id: 'specifique', label: 'Spécifique à cette entreprise, rien de générique', weight: 10 },
+  { id: 'verite', label: "Ne promet rien qui ne soit pas dans l'offre", weight: 8 },
+  { id: 'cta', label: "Appel à l'action précis", weight: 4, auto: true },
+  { id: 'longueur', label: 'Longueurs de la plateforme respectées', weight: 4, auto: true },
+  { id: 'superlatif', label: 'Aucun superlatif non prouvé', weight: 2, auto: true }
+];
+const TH_IC = [['#1c1917', '#fff'], ['#e8d9c4', '#111'], ['#bef264', '#111'], ['#fb7185', '#fff'], ['#7dd3fc', '#111'], ['#c4b5fd', '#111']];
+
+let st = { mode: 'page', url: '', paste: '', company: '', sector: '', offer: '', facts: '', target: '', ad: null, angles: [], picked: [], reco: [], plat: 'meta', goal: 'Vendre', moment: "Toute l'année", tone: 'Direct et rassurant', budget: '', types: [], result: null, analysed: false };
+try { const s = JSON.parse(localStorage.getItem('adlab2') || 'null'); if (s) st = Object.assign(st, s); } catch (e) {}
+(function () { const fx = o => { if (o && OLDST[o.etape]) o.etape = OLDST[o.etape]; }; (st.angles || []).forEach(fx); if (st.result) (st.result.cs || []).forEach(fx); if (st.ad) fx(st.ad); })();
+const save = () => { try { localStorage.setItem('adlab2', JSON.stringify(st)); } catch (e) {} };
+const typeOf = id => TYPES.find(t => t.id === id || t.name.toLowerCase() === String(id || '').toLowerCase()) || TYPES[0];
+const ic = t => `<i style="background:${TH_IC[t.th][0]};color:${TH_IC[t.th][1]}">${esc(t.name[0])}</i>`;
+$('moment').innerHTML = MOMENTS.map(m => `<option>${esc(m)}</option>`).join('');
+
+/* HOME */
+const HINT = { page: 'Ex. : la fiche produit, le menu, la page de la chambre ou du service.', pub: "Ex. : le lien d'une pub de la Meta Ad Library (« Voir les détails de la publicité »)." };
+function homeModes() { for (const b of $('homeModes').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.m === st.mode); $('homeHint').textContent = HINT[st.mode]; }
+$('homeModes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.mode = b.dataset.m; save(); homeModes(); } });
+homeModes();
+$('homeForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const u = $('homeUrl').value.trim();
+  location.hash = 'studio';
+  if (u) { st.url = u; save(); setTimeout(() => { $('url').value = u; analyse('url'); }, 60); }
+  else setTimeout(() => $('url').focus(), 60);
+});
+$('toolsHome').innerHTML = TYPES.map(t => `<div class="tool"><span class="ic" style="background:${TH_IC[t.th][0]};color:${TH_IC[t.th][1]}">${esc(t.name[0])}</span><div><b>${esc(t.name)}</b><small>${esc(t.use)}</small></div><button type="button" data-use="${t.id}">Utiliser</button></div>`).join('');
+document.addEventListener('click', e => { const b = e.target.closest('[data-use]'); if (!b) return; if (!st.types.includes(b.dataset.use)) st.types = [...st.types, b.dataset.use]; save(); location.hash = 'studio'; });
+
+/* EXEMPLES */
+const EXS = [
+  { img: 'ex/pub1.jpg', marque: 'Revolut', tags: ['Preuve sociale', 'Vidéo', 'Conversion'], accroche: 'Rejoignez les millions de clients Revolut…', lecon: "Le nombre de clients sert de preuve dès la première ligne. La vidéo montre la carte en main, dans un vrai moment de vie, plutôt qu'un rendu produit.", id: '1005699695929546' },
+  { img: 'ex/pub2.jpg', marque: 'Les Secrets de Loly', tags: ['UGC', 'Objection levée', 'Considération'], accroche: 'Le soin que vos cheveux texturés attendaient', lecon: "La cible est nommée tout de suite (cheveux texturés), l'ennemi aussi (les formules lourdes ou chimiques) puis vient une preuve chiffrée : 98 % d'origine naturelle.", id: '2424334631388103' },
+  { img: 'ex/pub3.jpg', marque: 'Rituals', tags: ['Idée cadeau', 'Statique', 'Considération'], accroche: 'New Gifts for your dog', lecon: "On s'arrête parce qu'on ne s'y attend pas : un coffret de soin premium pour un chien. Le décalage fait le travail de l'accroche.", id: '2626396824471089' },
+  { img: 'ex/pub4.jpg', marque: 'Carrefour', tags: ['Carrousel', 'Question', 'Conversion'], accroche: 'Quelle est votre excuse pour craquer…', lecon: "L'accroche donne la permission de craquer au lieu de vendre. Le carrousel enchaîne la promesse « comme si vous l'aviez préparée » puis des gros plans qui donnent faim.", id: '1871037463906634' }
+];
+let exI = 0, exT = null;
+$('stage').innerHTML = EXS.map((x, i) => `<figure class="pc" data-i="${i}"><img src="${x.img}" alt="Pub ${esc(x.marque)} dans la Meta Ad Library" loading="lazy"></figure>`).join('');
+$('dots').innerHTML = EXS.map((x, i) => `<button type="button" data-d="${i}" aria-label="Pub ${esc(x.marque)}"></button>`).join('');
+function drawEx() {
+  for (const el of $('stage').querySelectorAll('.pc')) el.dataset.p = (+el.dataset.i - exI + EXS.length) % EXS.length;
+  for (const b of $('dots').querySelectorAll('button')) b.setAttribute('aria-current', +b.dataset.d === exI);
+  const x = EXS[exI];
+  $('whyCard').innerHTML = `<small>${exI + 1} / ${EXS.length}</small><h3>${esc(x.marque)}</h3><div class="tags">${x.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div><p><b>Accroche :</b> « ${esc(x.accroche)} »</p><p>${esc(x.lecon)}</p><a href="https://www.facebook.com/ads/library/?id=${x.id}" target="_blank" rel="noopener">Voir dans la Meta Ad Library ↗</a>`;
+}
+const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function play() { clearInterval(exT); if (!reduce) exT = setInterval(() => { exI = (exI + 1) % EXS.length; drawEx(); }, 4000); }
+$('dots').addEventListener('click', e => { const b = e.target.closest('[data-d]'); if (!b) return; exI = +b.dataset.d; drawEx(); play(); });
+$('stage').addEventListener('click', () => { exI = (exI + 1) % EXS.length; drawEx(); play(); });
+document.querySelector('.deck').addEventListener('mouseenter', () => clearInterval(exT));
+document.querySelector('.deck').addEventListener('mouseleave', play);
+drawEx(); play();
+
+/* TYPES */
+$('tjump').innerHTML = TYPES.map(t => `<a href="#types" data-jump="${t.id}">${esc(t.name)}</a>`).join('');
+$('tjump').addEventListener('click', e => { const a = e.target.closest('[data-jump]'); if (!a) return; e.preventDefault(); $('t-' + a.dataset.jump).scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+$('slides').innerHTML = TYPES.map((t, i) => `<article class="slide" id="t-${t.id}"><div><span class="num">${String(i + 1).padStart(2, '0')} / 12</span><h2>${esc(t.name)}</h2><p class="lead">${esc(t.use)}</p><div class="exh" style="background:${TH_IC[t.th][0]};color:${TH_IC[t.th][1]}"><small>Exemple d'accroche</small><b>${esc(t.ex)}</b></div></div><div>
+<div class="facts"><div><small>Frein levé</small><b>${esc(t.frein)}</b></div><div><small>Niveau de conscience</small><b>${esc(t.aw)}</b></div><div><small>Étape du parcours</small><b>${esc(t.stage)}</b></div><div><small>Indicateur à surveiller</small><b>${esc(t.kpi)}</b></div></div>
+<span class="lbl">Formules d'accroche à adapter</span><ul class="formules">${t.form.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+<span class="lbl">Secteurs où ça marche bien</span><div class="secteurs">${t.sect.map(s => `<span>${esc(s)}</span>`).join('')}<span>Format : ${esc(t.fmt.toLowerCase())}</span></div>
+<button type="button" class="btn pri" data-use="${t.id}">Décliner ce type</button></div></article>`).join('');
+
+/* AI + CONNECTOR */
+let sample = null, mcp = null;
+const ready = (window.claude && window.claude.use) ? window.claude.use('sample').then(s => (sample = s)).catch(() => null) : Promise.resolve(null);
+const mready = (window.claude && window.claude.use) ? window.claude.use('mcp').then(m => (mcp = m)).catch(() => null) : Promise.resolve(null);
+async function ai(prompt) {
+  const s = sample || await ready;
+  if (!s) throw { code: 'unavailable' };
+  const res = await s(prompt, { modelTier: 'default' });
+  const m = res.text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const raw = m ? m[1] : res.text;
+  return JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
+}
+const errText = e => e && e.code === 'unavailable' ? "L'IA n'est pas disponible ici : ouvre la page depuis claude.ai, connectée à ton compte." : e && e.code === 'rate_limited' ? 'Trop de demandes, réessaie dans une minute.' : e && e.code === 'not_granted' ? "Autorise l'IA à répondre pour continuer." : "Ça n'a pas marché. Réessaie.";
+function pickText(x, d = 0) {
+  if (x == null || d > 6) return '';
+  if (typeof x === 'string') { const t = x.trim(); if (t[0] === '{' || t[0] === '[') { try { return pickText(JSON.parse(t), d + 1); } catch (e) {} } return t; }
+  if (Array.isArray(x)) return x.map(v => pickText(v, d + 1)).filter(Boolean).sort((a, b) => b.length - a.length)[0] || '';
+  if (typeof x === 'object') { for (const k of ['markdown', 'text']) if (typeof x[k] === 'string' && x[k].length > 50) return x[k]; return pickText(x.payload ?? x.body ?? x.content ?? x.result ?? x.structuredContent, d + 1); }
+  return '';
+}
+async function fetchPage(url, wait) {
+  const m = mcp || await mready;
+  if (!m) throw { code: 'no_mcp' };
+  const q = { url, formats: ['markdown'] }; if (wait) q.wait = wait;
+  const r = await m.callTool('Apify', 'apify--web-fetch', { method: 'GET', path: '/', query: q });
+  return pickText(r);
+}
+
+/* ROUTER */
+const VIEWS = ['accueil', 'types', 'studio', 'resultats', 'faq'];
+function route() {
+  let v = location.hash.slice(1); v = VIEWS.includes(v) ? v : 'accueil';
+  for (const el of document.querySelectorAll('[data-view]')) el.classList.toggle('on', el.dataset.view === v);
+  for (const a of document.querySelectorAll('[data-link]')) a.classList.toggle('on', a.dataset.link === v);
+  for (const a of document.querySelectorAll('[data-res]')) a.classList.toggle('off', !st.result);
+  if (v === 'resultats') drawResults();
+  if (v === 'studio') drawStudio();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* STUDIO */
+const FIELDS = ['url', 'paste', 'company', 'sector', 'offer', 'facts', 'target', 'goal', 'moment', 'tone', 'budget'];
+FIELDS.forEach(k => { $(k).addEventListener('input', () => { st[k] = $(k).value; save(); drawSum(); }); });
+$('mode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.mode = b.dataset.m; save(); drawStudio(); } });
+$('plat').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { st.plat = b.dataset.v; save(); drawStudio(); } });
+$('pasteTg').addEventListener('click', () => { $('pasteBox').hidden = !$('pasteBox').hidden; if (!$('pasteBox').hidden) $('paste').focus(); });
+$('go').addEventListener('click', () => analyse('url'));
+$('url').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); analyse('url'); } });
+$('goPaste').addEventListener('click', () => analyse('paste'));
+$('tpick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.t; st.types = st.types.includes(id) ? st.types.filter(x => x !== id) : [...st.types, id]; save(); drawStudio(); });
+$('tReco').addEventListener('click', () => { st.types = [...st.reco]; save(); drawStudio(); });
+$('tAll').addEventListener('click', () => { st.types = TYPES.map(t => t.id); save(); drawStudio(); });
+$('tNone').addEventListener('click', () => { st.types = []; save(); drawStudio(); });
+$('angles').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.dataset.a; st.picked = st.picked.includes(i) ? st.picked.filter(x => x !== i) : [...st.picked, i]; save(); drawStudio(); });
+
+function status(html, bad) { const s = $('status'); s.hidden = !html; s.className = 'status' + (bad ? ' bad' : ''); s.innerHTML = html; }
+function drawStudio() {
+  FIELDS.forEach(k => { if (document.activeElement !== $(k)) $(k).value = st[k] || ''; });
+  for (const b of $('mode').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.m === st.mode);
+  for (const b of $('plat').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === st.plat);
+  $('urlLbl').textContent = st.mode === 'pub' ? 'Lien de la pub (Meta Ad Library)' : 'Lien de la page produit';
+  $('urlHint').textContent = HINT[st.mode];
+  ['c2', 'c3', 'c4'].forEach(id => $(id).classList.toggle('locked', !st.analysed));
+  const a = st.ad;
+  $('adAnalysis').innerHTML = st.mode === 'pub' && a ? `<div class="adbox"><h3>La pub analysée${a.annonceur ? ' · ' + esc(a.annonceur) : ''}</h3><p class="q">« ${esc(a.accroche)} »</p><div class="tags">${[a.type, a.angle, a.etape, a.conscience].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div>${a.cible ? `<p style="margin:10px 0 0;font-size:13.5px"><small>À qui elle parle</small><br>${esc(a.cible)}</p>` : ''}<div class="two"><div><small>Ce qui marche</small><ul>${(a.forces || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div><div><small>Ce qui manque</small><ul>${(a.faiblesses || []).map(x => `<li>${esc(x)}</li>`).join('')}</ul></div></div></div>` : '';
+  $('angCount').textContent = st.angles.length ? `${st.picked.length} sur ${st.angles.length} retenus` : '';
+  $('angles').innerHTML = st.angles.length ? st.angles.map((g, i) => `<button type="button" class="ang" data-a="${i}" aria-pressed="${st.picked.includes(i)}"><span class="ck">${st.picked.includes(i) ? '✓' : ''}</span><span><b>${esc(g.nom)}</b><p>${esc(g.insight)}</p><span class="who" style="display:block"><span class="muted">Pour : </span>${esc(g.cible)}</span><span class="tags">${[g.etape, g.conscience, ...(g.types || []).map(x => typeOf(x).name)].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</span></span></button>`).join('') : '<p class="muted" style="margin:0;font-size:13.5px">Les angles apparaissent après l\'analyse.</p>';
+  $('tpick').innerHTML = TYPES.map(t => `<button type="button" data-t="${t.id}" aria-pressed="${st.types.includes(t.id)}">${ic(t)}<span>${esc(t.name)}${st.reco.includes(t.id) ? '<em>conseillé</em>' : ''}<small>${esc(t.stage)} · ${esc(t.fmt)}</small></span></button>`).join('');
+  const n = st.types.length;
+  $('runInfo').textContent = !st.analysed ? "Commence par analyser un lien." : n ? `${n} brief${n > 1 ? 's' : ''} · ${st.picked.length} angle${st.picked.length > 1 ? 's' : ''} · ${FMT[st.plat].name}` : "Choisis au moins un type d'annonce.";
+  $('run').disabled = !st.analysed;
+  drawSum();
+}
+function drawSum() {
+  const rows = [['Source', st.url || (st.paste ? 'Texte collé' : '')], ['Entreprise', st.company], ['Offre', st.offer], ['Cible', st.target], ['Angles retenus', st.picked.map(i => (st.angles[i] || {}).nom).filter(Boolean).join(', ')], ['Types', st.types.map(id => typeOf(id).name).join(', ')], ['Campagne', st.analysed ? `${FMT[st.plat].name} · ${st.goal} · ${st.moment}` : '']];
+  $('sum').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v ? esc(v) : '<span class="muted">—</span>'}</dd></div>`).join('');
+}
+
+async function analyse(src) {
+  let text = '';
+  if (src === 'url') {
+    const u = $('url').value.trim(); st.url = u; save();
+    if (!/^https?:\/\//i.test(u)) { status('Colle un lien complet qui commence par https://', true); $('url').focus(); return; }
+    $('go').disabled = true;
+    status('<span class="spin"></span>Lecture de la page…');
+    try {
+      text = await fetchPage(u, st.mode === 'pub' ? 8000 : 0);
+      if (text.length < 400) { status('<span class="spin"></span>La page se charge lentement, nouvelle lecture…'); text = await fetchPage(u, 8000); }
+    } catch (e) {
+      $('go').disabled = false;
+      const msg = e && e.code === 'no_mcp' ? "Le connecteur Apify n'est pas disponible ici. Ajoute-le sur claude.ai ou colle le texte de la page." : "Impossible de lire cette page. Colle son texte à la place.";
+      status(esc(msg), true); $('pasteBox').hidden = false; return;
+    }
+    $('go').disabled = false;
+    if (text.length < 150) { status("La page est presque vide pour l'outil. Colle son texte à la place.", true); $('pasteBox').hidden = false; return; }
+  } else {
+    text = $('paste').value.trim(); st.paste = text; save();
+    if (text.length < 40) { status('Colle un peu plus de texte.', true); return; }
+  }
+  status(`<span class="spin"></span>${st.mode === 'pub' ? 'Analyse de la pub et recherche des angles…' : "Analyse de l'offre et recherche des angles…"}`);
+  try {
+    const r = await ai(`Tu es à la fois creative strategist et social ads manager. ${st.mode === 'pub' ? "Voici le contenu d'une page de la Meta Ad Library qui contient une publicité. Si plusieurs pubs apparaissent, prends celle qui correspond au lien ou la première pertinente." : "Voici le contenu d'une page produit ou d'offre."}
+Lien : ${st.url || 'aucun'}
+
+CONTENU :
+"""
+${text.slice(0, 14000)}
+"""
+
+1. Extrais l'entreprise, le secteur, l'offre en une phrase, les preuves vérifiables présentes dans le contenu (prix, garanties, délais, chiffres, labels, avis) et la cible probable. N'invente rien : si une information n'est pas dans le contenu, laisse vide.
+${st.mode === 'pub' ? `2. Analyse la pub comme dans une revue créa : l'annonceur, son accroche (première phrase ou texte sur le visuel), le type d'annonce le plus proche parmi : ${TYPES.map(t => t.name).join(', ')} (ou « Autre »), l'angle, à qui elle parle, son étape (${STAGES.join(', ')}), son niveau de conscience (${AW}), 2 ou 3 choses qui marchent et 2 ou 3 choses qui manquent.
+3.` : '2.'} Propose 5 angles vraiment différents pour décliner cette offre en pubs. Pour chacun : un nom court (2 à 5 mots), l'insight (la vérité sur la cible, en une phrase, de son point de vue), la cible précise (qui, dans quelle situation), son étape (${STAGES.join(', ')}), son niveau de conscience (${AW}) et les 2 types d'annonces les plus adaptés parmi : ${TYPES.map(t => t.name).join(', ')}.
+Couvre au moins trois étapes du parcours. ${FR}
+
+Réponds uniquement avec ce JSON : {"entreprise":"","secteur":"","offre":"","preuves":[""],"cible":"",${st.mode === 'pub' ? '"pub":{"annonceur":"","accroche":"","type":"","angle":"","cible":"","etape":"","conscience":"","forces":[""],"faiblesses":[""]},' : ''}"angles":[{"nom":"","insight":"","cible":"","etape":"","conscience":"","types":["",""]}]}`);
+    Object.assign(st, { company: r.entreprise || '', sector: r.secteur || '', offer: r.offre || '', facts: (r.preuves || []).filter(Boolean).join('\n'), target: r.cible || '', ad: r.pub || null, angles: (r.angles || []).slice(0, 6), analysed: true });
+    st.picked = st.angles.map((_, i) => i);
+    st.reco = [...new Set(st.angles.flatMap(g => (g.types || []).map(x => typeOf(x).id)))];
+    st.types = [...new Set([...st.types, ...st.reco])];
+    save(); status(`Analyse terminée : ${st.angles.length} angles trouvés. Vérifie l'étape 2.`); drawStudio();
+    $('c2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) { status(esc(errText(e)), true); }
+}
+
+/* SCORING */
+function autoCheck(c, id, plat) {
+  const f = FMT[plat], all = [c.accroche, ...f.fields.map(([k]) => c[k] || '')].join(' ');
+  if (id === 'longueur') { const over = f.fields.filter(([k, , n]) => (c[k] || '').length > n).length; return over ? (over === 1 && f.fields.length > 1 ? 1 : 0) : 2; }
+  if (id === 'superlatif') return SUPER.test(all) ? 0 : 2;
+  if (id === 'cta') return CTAre.test(c.cta || '') ? 2 : CTAre.test(all) ? 1 : 0;
+  return null;
+}
+function score(c, r) {
+  let got = 0, max = 0;
+  c.det = CRIT.map(k => { const a = k.auto ? autoCheck(c, k.id, r.plat) : null; const v = a !== null ? a : Math.max(0, Math.min(2, +((c.notes || {})[k.id] ?? 1))); got += k.weight * v / 2; max += k.weight; return { ...k, v, why: k.auto ? '' : ((c.raisons || {})[k.id] || '') }; });
+  c.score = max ? Math.round(100 * got / max) : 0;
+}
+const scoreTag = s => `<span class="score ${s >= 80 ? 's-ok' : s >= 60 ? 's-mid' : 's-ko'}">${s}</span>`;
+
+/* RUN */
+const brief = () => `Entreprise : ${st.company || 'non précisée'} (secteur : ${st.sector || 'non précisé'})
+Offre : ${st.offer}
+Informations vraies et prouvables, seules utilisables : ${st.facts || 'aucune, donc aucune preuve chiffrée'}
+Cible : ${st.target || 'non précisée'}
+${st.ad ? `Pub de départ : « ${st.ad.accroche} » (${st.ad.type}, angle ${st.ad.angle}). Ce qui lui manque : ${(st.ad.faiblesses || []).join(' ; ')}\n` : ''}Plateforme : ${FMT[st.plat].name}
+Objectif : ${st.goal}
+Moment : ${st.moment}
+Budget de test : ${st.budget || 'non précisé'}
+Ton : ${st.tone}`;
+const FR = "Écris en français correct avec une ponctuation sobre : aucune virgule avant « et », « ou », « ni », « mais », « puis », « donc », « car », « pour », « avec », « sans » ni avant un autre mot de liaison, sauf si la phrase devient ambiguë. Pas de virgule entre le sujet et le verbe. Pas de point-virgule, pas de tiret cadratin, pas de deux-points à la suite. Points d'exclamation et points de suspension seulement s'ils servent vraiment une accroche. Pas d'emoji. Pas de jargon creux ni de formule toute faite.";
+const step = (n, s) => { $('p' + n).className = s; };
+
+$('sf').addEventListener('submit', async e => {
+  e.preventDefault();
+  $('err').textContent = '';
+  if (!st.offer.trim()) { $('err').textContent = "Indique l'offre à l'étape 2."; $('offer').focus(); return; }
+  if (!st.types.length) { $('err').textContent = "Choisis au moins un type d'annonce."; return; }
+  const chosen = TYPES.filter(t => st.types.includes(t.id));
+  const angs = st.picked.map(i => st.angles[i]).filter(Boolean);
+  $('run').disabled = true; $('prog').hidden = false; [1, 2, 3].forEach(n => step(n, '')); step(1, 'doing');
+  const flds = FMT[st.plat].fields;
+  try {
+    const g = await ai(`Tu es à la fois creative strategist et social ads manager. Tu as lancé des centaines de campagnes ${FMT[st.plat].name}. Tu écris des briefs qu'un graphiste ou un créateur de contenu peut produire sans poser de question, et qu'un media buyer peut lancer tel quel.
+
+${brief()}
+
+Angles retenus :
+${angs.length ? angs.map((a, i) => `${i + 1}. ${a.nom} : ${a.insight} | Pour : ${a.cible} | ${a.etape} · ${a.conscience}`).join('\n') : 'aucun, trouve-les toi-même'}
+
+Types d'annonces à produire, un brief chacun. Associe à chaque type l'angle retenu qui lui va le mieux, en variant les angles :
+${chosen.map(t => `- ${t.name} : ${t.use}`).join('\n')}
+
+Pour chaque brief :
+- "type" : le nom exact du type.
+- "idee" : le titre de l'idée créative, 2 à 6 mots, comme un nom de campagne (ex. « Le Noël des comptables »).
+- "concept" : l'idée racontée en 2 phrases : ce qu'on voit et pourquoi on s'arrête.
+- "procede" : le procédé créatif utilisé, en quelques mots.
+- "angle" : le nom de l'angle utilisé.
+- "insight" : la vérité sur la cible, en une phrase, de son point de vue.
+- "cible" : à qui la pub parle, précisément.
+- "conscience" : un de ces niveaux : ${AW}.
+- "etape" : une de ces étapes : ${STAGES.join(', ')}.
+- "message" : le message clé, une seule phrase, celle que la cible doit retenir.
+- "preuves" : 1 à 3 preuves tirées des informations vraies, qui rendent le message crédible.
+- "format" : Statique, Carrousel ou Vidéo.
+- "placement" : où la diffuser (${FMT[st.plat].place}).
+- "objectif_pub" : l'objectif de campagne à choisir dans le gestionnaire de publicités ${OBJN[st.plat]}, exactement un de : ${OBJ[st.plat].join(', ')}. Il doit coller à l'étape du parcours et à l'objectif business.
+- "accroches" : 3 accroches à tester, construites à partir de 3 modèles de la bibliothèque, de catégories différentes, choisis selon le type d'annonce et le niveau de conscience. Pour chacune : "modele" (l'id, ex. H17), "texte" (la première phrase dite ou lue, 15 mots maximum, adaptée en français naturel à cette offre, sans aucun crochet restant), "ecran" (le texte affiché à l'écran, 7 mots maximum). La première est la meilleure.
+- "elements" : 2 à 4 éléments affichés à l'écran, uniquement avec des informations vraies.
+- "emotion" : l'émotion ou la douleur centrale que la pub fait ressentir, en quelques mots (ex. « la honte d'offrir un cadeau cheap »).
+- "storyboard" : 3 à 5 temps qui suivent un arc émotionnel. Vidéo : {"temps":"0-3 s","visuel":"ce qu'on voit, avec la situation humaine","texte":"texte à l'écran","voix":"ce qui est dit","emotion":"émotion visée"}. Carrousel : un temps par slide ("Slide 1"). Statique : les zones du visuel ("Haut", "Centre", "Bas"), en racontant quand même une situation.
+- "direction" : la direction artistique en une phrase (lumière, cadrage, couleurs, qui est à l'image).
+${flds.map(([k, l, n]) => `- "${k}" : ${l}, ${n} caractères maximum, espaces compris.`).join('\n')}
+- "cta" : le bouton, 3 mots maximum.
+- "cta_parle" : la phrase d'appel à l'action qui termine la vidéo ou le texte, construite à partir d'un modèle d'appel à l'action adapté à l'objectif, avec "modele" (l'id, ex. C12) et "texte". Pour un mot à commenter, choisis un mot court en majuscules lié à l'offre.
+- "ciblage" : l'audience conseillée (large, intérêts, reciblage des visiteurs, audience similaire aux acheteurs…) et pourquoi, en une phrase.
+- "hypothese" : « Si ce brief gagne, c'est que… ».
+- "kpi" : l'indicateur principal à surveiller.
+- "pourquoi" : pourquoi ce brief peut marcher pour cette cible à ce moment, en 2 phrases, avec un regard business.
+
+${LIBTXT}
+
+${CREA}
+
+${EMO}
+
+Règles : n'invente aucun chiffre, prix, garantie ou avis. Pas de superlatif non prouvé. ${STYLE} ${FR}
+
+Réponds uniquement avec ce JSON : {"concepts":[{"type":"","idee":"","concept":"","procede":"","angle":"","insight":"","cible":"","conscience":"","etape":"","message":"","preuves":[""],"format":"","placement":"","objectif_pub":"","accroches":[{"modele":"","texte":"","ecran":""}],"elements":[""],"emotion":"","storyboard":[{"temps":"","visuel":"","texte":"","voix":"","emotion":""}],"direction":"",${flds.map(([k]) => `"${k}":""`).join(',')},"cta":"","cta_parle":{"modele":"","texte":""},"ciblage":"","hypothese":"","kpi":"","pourquoi":""}]}`);
+    const cs = (g.concepts || []).map((c, i) => ({ ...c, etape: OLDST[c.etape] || c.etape, n: i + 1, accroche: ((c.accroches || [])[0] || {}).texte || '' }));
+    if (!cs.length) throw {};
+    step(1, 'done'); step(2, 'doing');
+    const judged = CRIT.filter(k => !k.auto);
+    const ev = await ai(`Tu es head of paid social dans une agence performance. Une creative strategist te présente des briefs ${FMT[st.plat].name}. Tu décides lesquels financer. Sois exigeante, concrète et cohérente.
+
+${brief()}
+
+Critères (0 = non, 1 = en partie, 2 = pleinement) :
+${judged.map(k => `- ${k.id} : ${k.label}`).join('\n')}
+
+Briefs :
+${cs.map(c => `${c.n}. [${c.type} · ${c.format} · ${c.etape} · ${c.conscience}] Idée : ${c.idee} (${c.procede}) : ${c.concept} | Message : ${c.message} | Angle : ${c.angle} | Insight : ${c.insight} | Pour : ${c.cible} | Accroches : ${(c.accroches || []).map(a => a.texte).join(' / ')} | Émotion : ${c.emotion || ''} | Storyboard : ${(c.storyboard || []).map(s => `${s.temps} ${s.visuel} (${s.emotion || '?'})`).join(' / ')} | Fin : ${(c.cta_parle || {}).texte || ''} | ${flds.map(([k, l]) => `${l} : ${c[k] || ''}`).join(' | ')} | Bouton : ${c.cta}`).join('\n')}
+
+Pour chaque note inférieure à 2, une raison courte et concrète, comme dans une revue créa. Puis le plan de test : les 3 briefs à lancer en premier (numéros), pourquoi ce trio, la structure de campagne, la répartition du budget, la durée minimale, l'indicateur qui désigne le gagnant et une règle de décision simple pour couper ou garder une pub (présente les seuils comme des repères à ajuster). ${FR}
+
+Réponds uniquement avec ce JSON : {"notes":[{"n":1,"notes":{${judged.map(k => `"${k.id}":2`).join(',')}},"raisons":{}}],"plan":{"concepts":[1,2,3],"pourquoi":"","structure":"","budget":"","duree":"","indicateur":"","regle":""}}`);
+    step(2, 'done'); step(3, 'doing');
+    const by = {}; (ev.notes || []).forEach(x => { by[x.n] = x; });
+    cs.forEach(c => { const x = by[c.n] || {}; c.notes = x.notes || {}; c.raisons = x.raisons || {}; });
+    st.result = { cs, plat: st.plat, plan: ev.plan || null, company: st.company, offer: st.offer, moment: st.moment, goal: st.goal, date: new Date().toLocaleDateString('fr-FR') };
+    save(); step(3, 'done'); rtab = 'top'; filt = '';
+    location.hash = 'resultats';
+  } catch (err) { $('err').textContent = errText(err); }
+  $('run').disabled = false;
+});
+
+/* RESULTS */
+let filt = '', rtab = 'top', sortBy = 'score';
+const ctags = c => `<div class="tags">${[c.etape, c.conscience, c.format].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('')}</div>`;
+const card = (c, rank) => { const t = typeOf(c.type); return `<button type="button" class="bc" data-open="${c.n}"><div class="bt"><span class="ty">${rank ? `<i class="rk">${rank}</i>` : ic(t)}${esc(c.type)}</span>${scoreTag(c.score)}</div>${c.idee ? `<div class="idea"><small>L'idée${c.procede ? ' · ' + esc(c.procede) : ''}</small><b>${esc(c.idee)}</b><span>${esc(c.concept)}</span></div>` : ''}<div class="hk">${esc(c.accroche)}</div><div class="an"><b>${esc(c.angle)}</b><span>${esc(c.insight)}</span></div><div class="who"><small>Pour : </small>${esc(c.cible)}</div>${ctags(c)}<span class="more">Voir le brief →</span></button>`; };
+function drawResults() {
+  const r = st.result, has = !!r;
+  $('rEmpty').hidden = has; $('rBody').hidden = !has;
+  if (!has) return;
+  r.cs.forEach(c => score(c, r));
+  const avg = Math.round(r.cs.reduce((a, c) => a + c.score, 0) / r.cs.length);
+  $('rTitle').textContent = `${r.company || 'Ton entreprise'} · ${r.offer}`;
+  $('rMeta').innerHTML = [FMT[r.plat].name, r.moment, r.goal, r.date].filter(Boolean).map(x => `<span>${esc(x)}</span>`).join('');
+  const ok = r.cs.filter(c => c.score >= 80).length;
+  const cov = STAGES.map(s => r.cs.some(c => c.etape === s));
+  $('kpis').innerHTML = [['Note moyenne', avg, ''], ['Prêts à lancer', ok, 'var(--ok)'], ['À retravailler', r.cs.length - ok, 'var(--mid)']].map(([l, v, c]) => `<div class="kpi"><small>${c ? `<i style="background:${c}"></i>` : ''}${l}</small><b>${v}</b></div>`).join('') + `<div class="kpi"><small>Parcours client couvert</small><b>${cov.filter(Boolean).length}/4</b><div class="funnel">${cov.map((x, i) => `<i class="${x ? 'on' : ''}" title="${STAGES[i]}"></i>`).join('')}</div></div>`;
+  $('rtabs').innerHTML = [['top', 'Top 3'], ['all', `Tous les briefs<em>${r.cs.length}</em>`], ['plan', 'Plan de test']].map(([k, l]) => `<button type="button" role="tab" data-rt="${k}" aria-selected="${rtab === k}">${l}</button>`).join('');
+  drawPane();
+}
+function drawPane() {
+  const r = st.result;
+  if (rtab === 'top') {
+    $('rPane').innerHTML = `<div class="bgrid">${[...r.cs].sort((a, b) => b.score - a.score).slice(0, 3).map((c, i) => card(c, i + 1)).join('')}</div>`;
+  } else if (rtab === 'all') {
+    const list = r.cs.filter(c => !filt || c.etape === filt).sort((a, b) => sortBy === 'score' ? b.score - a.score : STAGES.indexOf(a.etape) - STAGES.indexOf(b.etape));
+    $('rPane').innerHTML = `<div class="gbar"><div class="fchips"><button type="button" data-f="" aria-pressed="${!filt}">Tout le parcours</button>${STAGES.filter(s => r.cs.some(c => c.etape === s)).map(s => `<button type="button" data-f="${esc(s)}" aria-pressed="${filt === s}">${esc(s)}</button>`).join('')}</div><label class="pill"><span>Trier</span><select id="sort"><option value="score"${sortBy === 'score' ? ' selected' : ''}>par note</option><option value="etape"${sortBy === 'etape' ? ' selected' : ''}>par étape</option></select></label></div><div class="bgrid">${list.map(c => card(c)).join('')}</div>`;
+    $('sort').addEventListener('change', e => { sortBy = e.target.value; drawPane(); });
+  } else {
+    const p = r.plan || {};
+    const names = (p.concepts || []).map(n => { const c = r.cs.find(x => x.n === +n); return c ? `${c.type} · ${c.angle}` : `N° ${n}`; });
+    $('rPane').innerHTML = p.pourquoi ? `<div class="plan"><div class="why"><h3>Ce qu'on teste en premier</h3><p>${esc(p.pourquoi)}</p><div class="vs">${names.map(n => `<span>${esc(n)}</span>`).join('')}</div></div><dl>${[['Structure', p.structure], ['Budget', p.budget], ['Durée minimale', p.duree], ['Indicateur gagnant', p.indicateur], ['Règle de décision', p.regle]].filter(x => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl></div>` : '<p class="muted">Pas de plan de test pour ces briefs.</p>';
+  }
+}
+$('rtabs').addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (!b) return; rtab = b.dataset.rt; for (const x of $('rtabs').querySelectorAll('button')) x.setAttribute('aria-selected', x === b); drawPane(); });
+$('rPane').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { filt = b.dataset.f; drawPane(); } });
+document.addEventListener('click', e => { const t = e.target.closest('[data-open]'); if (t) openDetail(+t.dataset.open); });
+
+/* DRAWER */
+let cur = null;
+function openDetail(n) { cur = st.result.cs.find(c => c.n === n); $('imp').hidden = true; $('impTg').textContent = 'Améliorer ce brief'; $('impTg').className = 'btn pri'; drawDetail(); $('dErr').textContent = ''; try { $('dlg').showModal(); } catch (e) { $('dlg').setAttribute('open', ''); } }
+function drawDetail() {
+  const r = st.result, c = cur, f = FMT[r.plat];
+  $('dT').textContent = c.idee || `${c.type} · ${c.angle}`; $('dS').textContent = `${c.type} · ${c.format} · ${f.name}`; $('dScore').innerHTML = scoreTag(c.score);
+  $('fix').disabled = false; $('fix').textContent = 'Améliorer'; $('undo').hidden = !(c.prev && c.prev.length); drawChips();
+  const kv = (k, v) => v ? `<div class="kv"><dt>${k}</dt><dd>${v}</dd></div>` : '';
+  const hooks = (c.accroches || []).filter(a => a && a.texte), sb = (c.storyboard || []).filter(Boolean), pr = (c.preuves || []).filter(Boolean);
+  let n = 0; const sec = (title, body) => body ? `<section class="bsec"><h3><i>${++n}</i>${title}</h3>${body}</section>` : '';
+  $('dBody').innerHTML = [
+    sec("L'idée", c.idee || c.concept ? `<div class="insight"><b>${esc(c.idee || c.angle)}</b><p>${esc(c.concept)}</p>${c.procede ? `<div class="tags"><span>Procédé : ${esc(c.procede)}</span></div>` : ''}</div>` : ''),
+    sec('Cible et insight', `<div class="insight"><b>${esc(c.insight)}</b><p>Pour : ${esc(c.cible)}</p>${ctags(c)}</div><dl style="margin:8px 0 0">${kv('Angle', esc(c.angle))}${kv('Émotion visée', esc(c.emotion))}${kv('Frein levé', esc(typeOf(c.type).frein))}</dl>`),
+    sec('Message clé et preuves', c.message || pr.length ? `<dl style="margin:0">${kv('Message clé', `<b>${esc(c.message)}</b>`)}${pr.length ? kv('Preuves', `<ul>${pr.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`) : ''}</dl>` : ''),
+    sec('Accroches à tester', hooks.length ? `<div class="hooks">${hooks.map((a, i) => { const m = hookById(a.modele); return `<div><small>${i === 0 ? 'Recommandée' : 'Variante ' + (i + 1)}${m ? ' · ' + esc(HCAT[m.c]) : a.mecanique ? ' · ' + esc(a.mecanique) : ''}</small><b>${esc(a.texte)}</b>${a.ecran ? `<span class="scr">À l'écran : <span>${esc(a.ecran)}</span></span>` : ''}${m ? `<span class="mdl">Modèle : <b>${esc(m.t)}</b></span>` : ''}</div>`; }).join('')}</div>` : ''),
+    sec('Storyboard', sb.length ? `<div class="sb">${sb.map(s => `<div><small>${esc(s.temps)}</small>${s.emotion ? `<span class="emo">${esc(s.emotion)}</span>` : ''}<p>${esc(s.visuel)}</p>${s.texte ? `<em>Texte : ${esc(s.texte)}</em>` : ''}${s.voix ? `<em>Voix : ${esc(s.voix)}</em>` : ''}</div>`).join('')}</div><dl style="margin:8px 0 0">${kv('Direction artistique', esc(c.direction))}${(c.elements || []).filter(Boolean).length ? kv("À l'écran", `<ul>${c.elements.filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>`) : ''}</dl>` : ''),
+    sec('Textes de la pub', `<dl style="margin:0">${f.fields.map(([k, l, nn]) => { const t = c[k] || '', len = t.length; return kv(`${esc(l)}<br><i class="${len > nn ? 'over' : ''}">${len}/${nn}</i>`, esc(t)); }).join('')}${kv('Bouton', esc(c.cta))}${c.cta_parle && c.cta_parle.texte ? kv('Phrase de fin', `${esc(c.cta_parle.texte)}${ctaById(c.cta_parle.modele) ? `<br><i>Modèle ${esc(CCAT[ctaById(c.cta_parle.modele).c].toLowerCase())} : ${esc(ctaById(c.cta_parle.modele).t)}</i>` : ''}`) : ''}</dl>`),
+    sec('Diffusion', `<dl style="margin:0">${kv('Objectif', c.etape || c.objectif_pub ? `<b>${esc(c.etape || '')}</b>${c.objectif_pub ? ` · objectif ${esc(OBJN[r.plat])} : ${esc(c.objectif_pub)}` : ''}` : '')}${kv('Format', esc(c.format))}${kv('Placement', esc(c.placement))}${kv('Ciblage', esc(c.ciblage))}</dl>`),
+    sec('Mesure', `<dl style="margin:0">${kv('Hypothèse', esc(c.hypothese))}${kv('À surveiller', esc(c.kpi))}${kv('Pourquoi ça peut marcher', esc(c.pourquoi))}</dl>`),
+    sec('Revue créa', `<div class="crit">${c.det.map(d => `<div><i class="${d.v === 2 ? 'ok' : d.v === 1 ? 'half' : 'ko'}">${d.v === 2 ? '✓' : d.v === 1 ? '½' : '✕'}</i><div>${esc(d.label)}${d.v < 2 ? `<p>${d.why ? esc(d.why) : d.auto ? 'Vérifié automatiquement par la page.' : ''}</p>` : ''}</div></div>`).join('')}</div>`)
+  ].join('');
+}
+$('impTg').addEventListener('click', () => { const o = $('imp').hidden; $('imp').hidden = !o; $('impTg').textContent = o ? 'Fermer' : 'Améliorer ce brief'; $('impTg').className = o ? 'btn sec' : 'btn pri'; if (o) $('fixTxt').focus(); });
+$('cpBrief').addEventListener('click', e => copy(briefText(cur), e.currentTarget, 'Copier le brief'));
+const QUICK = [['hooks', 'Accroches plus percutantes'], ['concret', 'Plus concret'], ['court', 'Plus court'], ['ton', 'Ton plus direct'], ['creatif', 'Idée plus créative'], ['emotion', 'Storyboard plus émotionnel'], ['angle', 'Autre angle'], ['revue', 'Corriger la revue créa']];
+const QTXT = { hooks: "Rends les 3 accroches nettement plus percutantes : plus spécifiques, plus surprenantes, avec un vrai enjeu pour la cible. Change de modèles si besoin.", concret: "Rends tout plus concret : produits nommés, prix, délais, situations réelles de la cible, aucune phrase générique.", court: "Raccourcis tout : accroches, textes, storyboard. Garde seulement l'essentiel.", ton: "Passe à un ton plus direct et plus parlé, comme un créateur qui parle à un ami.", creatif: "Trouve une idée créative nettement plus surprenante et mémorable, avec un autre procédé créatif, en gardant le type d'annonce. Mets à jour tout le brief en cohérence.", emotion: "Réécris le storyboard pour qu'il fasse vraiment ressentir la douleur ou l'émotion de la cible : une scène vécue, reconnaissable, qui fait mal ou qui fait envie puis le soulagement.", angle: "Garde le type d'annonce mais change d'angle : un autre désir ou une autre peur de la cible, plus fort.", revue: "Corrige chaque point faible relevé par la revue créa." };
+let qsel = ['revue'];
+function drawChips() { $('ichips').innerHTML = QUICK.map(([k, l]) => `<button type="button" data-q="${k}" aria-pressed="${qsel.includes(k)}">${l}</button>`).join(''); }
+$('ichips').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; const k = b.dataset.q; qsel = qsel.includes(k) ? qsel.filter(x => x !== k) : [...qsel, k]; drawChips(); });
+$('fixTxt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('fix').click(); } });
+$('undo').addEventListener('click', () => { const c = cur; const p = (c.prev || []).pop(); if (!p) return; const keep = c.prev; Object.keys(c).forEach(k => { if (!['n', 'prev'].includes(k)) delete c[k]; }); Object.assign(c, p, { prev: keep }); score(c, st.result); save(); drawDetail(); drawResults(); });
+$('fix').addEventListener('click', async e => {
+  const r = st.result, c = cur, weak = c.det.filter(d => d.v < 2), btn = e.currentTarget, flds = FMT[r.plat].fields, judged = CRIT.filter(k => !k.auto);
+  const asks = [...qsel.map(k => QTXT[k]), $('fixTxt').value.trim()].filter(Boolean);
+  if (!asks.length) { $('dErr').textContent = 'Choisis une amélioration ou écris ce que tu veux changer.'; return; }
+  btn.disabled = true; btn.textContent = 'Réécriture…'; $('dErr').textContent = '';
+  try {
+    const x = await ai(`Tu es creative strategist et social ads manager. Réécris ce brief « ${c.type} » pour ${FMT[r.plat].name}. Garde son type d'annonce.
+
+${brief()}
+
+Brief actuel : ${JSON.stringify({ idee: c.idee, concept: c.concept, procede: c.procede, message: c.message, preuves: c.preuves, angle: c.angle, insight: c.insight, cible: c.cible, conscience: c.conscience, etape: c.etape, format: c.format, accroches: c.accroches, elements: c.elements, emotion: c.emotion, storyboard: c.storyboard, direction: c.direction, placement: c.placement, objectif_pub: c.objectif_pub, ...Object.fromEntries(flds.map(([k]) => [k, c[k]])), cta: c.cta, cta_parle: c.cta_parle })}
+
+Ce qu'on te demande :
+${asks.map(a => '- ' + a).join('\n')}
+
+Points faibles relevés par la revue créa :
+${weak.length ? weak.map(d => `- ${d.label}${d.why ? ' : ' + d.why : ''}`).join('\n') : '- aucun'}
+
+${LIBTXT}
+
+${CREA}
+
+${EMO}
+
+Les accroches partent toujours d'un modèle de la bibliothèque (id dans "modele"), adaptées en français naturel, sans crochet restant. Respecte les longueurs (${flds.map(([k, l, n]) => `${k} ${n}`).join(', ')}), n'invente aucune preuve. ${STYLE} ${FR}
+Évalue ensuite la nouvelle version, sévèrement, sur : ${judged.map(k => k.id).join(', ')} (0, 1 ou 2), avec une raison pour chaque note inférieure à 2.
+
+Réponds uniquement avec ce JSON : {"concept":{"idee":"","concept":"","procede":"","angle":"","insight":"","cible":"","conscience":"","etape":"","message":"","preuves":[""],"format":"","placement":"","objectif_pub":"","accroches":[{"modele":"","texte":"","ecran":""}],"elements":[""],"emotion":"","storyboard":[{"temps":"","visuel":"","texte":"","voix":"","emotion":""}],"direction":"",${flds.map(([k]) => `"${k}":""`).join(',')},"cta":"","cta_parle":{"modele":"","texte":""},"ciblage":"","hypothese":"","kpi":"","pourquoi":""},"notes":{},"raisons":{}}`);
+    const snap = JSON.parse(JSON.stringify(c)); delete snap.prev; delete snap.det;
+    c.prev = [...(c.prev || []), snap].slice(-5);
+    const keepType = c.type; Object.assign(c, x.concept || {}); c.type = keepType; c.accroche = ((c.accroches || [])[0] || {}).texte || c.accroche; c.notes = x.notes || c.notes; c.raisons = x.raisons || {};
+    $('fixTxt').value = '';
+    score(c, r); save(); drawDetail(); drawResults();
+  } catch (err) { $('dErr').textContent = errText(err); btn.disabled = false; btn.textContent = 'Améliorer'; }
+});
+$('dlgX').addEventListener('click', () => $('dlg').close());
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+
+const briefText = c => { const r = st.result, L = [];
+  const add = (t, lines) => { lines = lines.filter(Boolean); if (lines.length) L.push(`${L.length + 1}. ${t.toUpperCase()}\n${lines.join('\n')}`); };
+  add("L'idée", [c.idee, c.concept, c.procede ? `Procédé : ${c.procede}` : '']);
+  add('Cible et insight', [`Pour : ${c.cible || ''}`, `Insight : ${c.insight || ''}`, `Angle : ${c.angle || ''}`, c.emotion ? `Émotion visée : ${c.emotion}` : '', `Étape : ${c.etape || ''} · Niveau de conscience : ${c.conscience || ''}`]);
+  add('Message clé et preuves', [c.message ? `Message : ${c.message}` : '', ...(c.preuves || []).filter(Boolean).map(x => `- ${x}`)]);
+  add('Accroches à tester', (c.accroches || []).map((a, i) => `${i + 1}. ${a.texte}${a.ecran ? ` | À l'écran : ${a.ecran}` : ''}${hookById(a.modele) ? ` (${HCAT[hookById(a.modele).c]})` : ''}`));
+  add('Storyboard', [...(c.storyboard || []).map(s => `- ${s.temps}${s.emotion ? ` [${s.emotion}]` : ''} : ${s.visuel}${s.texte ? ` | Texte : ${s.texte}` : ''}${s.voix ? ` | Voix : ${s.voix}` : ''}`), c.direction ? `Direction artistique : ${c.direction}` : '']);
+  add('Textes de la pub', [...FMT[r.plat].fields.map(([k, l]) => `${l} : ${c[k] || ''}`), `Bouton : ${c.cta || ''}`, c.cta_parle && c.cta_parle.texte ? `Phrase de fin : ${c.cta_parle.texte}` : '']);
+  add('Diffusion', [`Objectif : ${c.etape || ''}${c.objectif_pub ? ` · objectif ${OBJN[r.plat]} : ${c.objectif_pub}` : ''}`, `Format : ${c.format || ''}`, c.placement ? `Placement : ${c.placement}` : '', c.ciblage ? `Ciblage : ${c.ciblage}` : '']);
+  add('Mesure', [c.hypothese ? `Hypothèse : ${c.hypothese}` : '', c.kpi ? `À surveiller : ${c.kpi}` : '', c.pourquoi ? `Pourquoi : ${c.pourquoi}` : '']);
+  return `BRIEF · ${c.type} · ${c.idee || c.angle} · ${c.score}/100\n\n${L.join('\n\n')}`; };
+function copy(txt, btn, label) {
+  const done = () => { btn.textContent = 'Copié'; setTimeout(() => { btn.textContent = label; }, 2000); };
+  const fb = () => { const t = document.createElement('textarea'); t.value = txt; t.style.position = 'fixed'; t.style.opacity = '0'; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove(); if (ok) done(); else btn.textContent = 'Copie bloquée ici'; };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done, fb); else fb();
+}
+$('copyTop').addEventListener('click', e => { const r = st.result, top = [...r.cs].sort((a, b) => b.score - a.score).slice(0, 3), p = r.plan || {}; copy([`TOP 3 · ${r.company} · ${FMT[r.plat].name}`, ...top.map(briefText), 'PLAN DE TEST', p.pourquoi || '', p.structure ? `Structure : ${p.structure}` : '', `Budget : ${p.budget || ''}`, `Durée : ${p.duree || ''}`, `Indicateur : ${p.indicateur || ''}`, p.regle ? `Règle de décision : ${p.regle}` : ''].filter(Boolean).join('\n\n'), e.currentTarget, 'Copier le top 3'); });
+
+route();
+}
+</script>
+</body>
+</html>
